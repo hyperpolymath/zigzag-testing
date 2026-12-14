@@ -1,0 +1,23 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= Home receipt: Agda scaffold check, 14/12/2026
+
+* Home: `hyperpolymath/zigzag-testing`, seed commit
+  `7f8b38fce5cd8d97f74e4f0c21ce4c3203b91e1f`.
+* Scaffold: `proof/agda/ZigzagScaffold.agda`,
+  SHA-256 `03509b968d05ef4c6a1a3ba5b1a9ff5a3a8e205d720a73d4637ed19bd74c6a86`.
+* Checker: Agda 2.9.0, no postulates, no stdlib.
+* Commands (both exit 0, no warnings, re-run 14/12/2026 in this home):
++
+----
+agda --safe --without-K -i proof/agda proof/agda/ZigzagScaffold.agda
+agda --safe --cubical --without-K -i proof/agda proof/agda/ZigzagScaffold.agda
+----
+* Claims covered: Mathesis atlas `ZZ-1`..`ZZ-4`
+  (assertion-discipline soundness, negative-control soundness,
+  grade-derivation soundness, OND residue safety).
+* Unknowns / not covered: Idris port
+  (`proof/idris/ZigzagScaffold.idr`, SHA-256
+  `8f2740a698c2def7bb92c361f3ba6e5bc539adc811a22b2cc1791018b9eb523e`)
+  is unchecked until CI typechecks it; model–executor correspondence,
+  oracle strength and residue factorisation remain assumed.
+* Grade: derived by Mathesis from this receipt, never self-assigned here.
