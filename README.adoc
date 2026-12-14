@@ -1,0 +1,34 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= Zigzag testing
+
+Aspect-crossing test routes with receipts and derived grades: routes that
+weave across aspects (security, network, simulation, AI, persistence, UI),
+assert every aspect invariant at every step, inject faults, run negative
+controls, and record a receipt from which a grade is *derived* — never
+self-assigned.
+
+== Where things live
+
+* Normative policy: `metadatastician/standards`, `3-practice/ZIGZAG-TESTING.adoc`
+  (receipts section merged in standards PR #1812).
+* Paper: link:docs/ZIGZAG-TESTING-PAPER.adoc[docs/ZIGZAG-TESTING-PAPER.adoc]
+  (also standards PR #1813, awaiting review).
+* Proof scaffold: `proof/agda/ZigzagScaffold.agda` — checked with Agda 2.9.0,
+  `--safe --without-K` and full Cubical (`--safe --cubical --without-K`),
+  no postulates, no stdlib, no warnings. `proof/idris/ZigzagScaffold.idr`
+  is a structural port, *unchecked* until CI typechecks it.
+* Receipt schema: link:receipts/README.adoc[receipts/README.adoc].
+* Worked examples: link:examples/README.adoc[examples/README.adoc]
+  (IDApTIK first; Game-Server-Admin and Burble advanced-testing consumers next).
+* Discovery: registered in the Mathesis integrated maths registry / proof
+  atlas (`hyperpolymath/mathesis`, `docs/atlas/claims/claims.jsonl`) as
+  `metadatastician/standards#ZZ-1` to `#ZZ-4`, *ungraded* — no machine
+  receipt yet, and no grade is claimed here either.
+
+== Honest limits
+
+Sampled checked routes do not imply all routes. Model–executor
+correspondence, assertions evaluating invariants on real state, seed-replay
+determinism, fault-injection exactness, residue factorisation and oracle
+strength are assumed receipt fields, not proved. "Proven" means
+evidence-graded and derived from receipts, not mathematically proved.

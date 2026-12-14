@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: MPL-2.0
+# Proven taxonomy manifest (schema proven/manifest/v1), census-honest:
+# only categories with a real gate in this repo are enforced.
+schema = "proven/manifest/v1"
+
+[enforced]
+proof-regression = "agda --safe --without-K proof/agda/ZigzagScaffold.agda"
+contract = "receipt fields per receipts/README.adoc; grade derived, never assigned"
+
+[planned]
+type-safe-negative = "Idris 2 scaffold typecheck in CI (port currently unchecked)"
+property = "seeded route generation with replay"
+mutation = "negative controls per aspect invariant"
+coverage = "aspect/transition/intersection denominators from receipts"

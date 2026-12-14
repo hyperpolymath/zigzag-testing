@@ -1,0 +1,15 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= Worked examples
+
+* IDApTIK (`catachresis-colloquium/IDApTIK`): six-aspect zigzag routes,
+  chaos widening and seeded fuzz slices (PRs #304, #318, #319); receipts and
+  gaps are in the paper. Honest gaps: Rust executor, not BEAM/Elixir;
+  partial Idris correspondence; Elixir conformance outstanding.
+* Game-Server-Admin: advanced testing framework issue #150 — fleet
+  read-only routes are the first zigzag candidate (registry, dispatch,
+  CLI, GUI intersections).
+* Burble: advanced testing framework issue #335 — management-contract
+  UNKNOWN/fail-closed routes are the first candidate.
+
+Each example must land with its receipt (see `../receipts/README.adoc`)
+or be labelled unreceipted.

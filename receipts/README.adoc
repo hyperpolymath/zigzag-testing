@@ -1,0 +1,20 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= Zigzag receipts
+
+One receipt per zigzag run. A grade is derived from the receipt; a run
+without a receipt is an assertion, not a claim. Fields (paper §5–§6,
+standards `ZIGZAG-TESTING.adoc` §5):
+
+* tool and revision pins (executor, model, scaffold)
+* aspect and invariant owners; declared aspect inventory (the denominator)
+* generator and seed, with replay command
+* route coverage: aspects, transitions and intersections exercised, and gaps
+* fault points and recovery observations
+* negative controls: each control caught, or the run fails
+* model–executor correspondence evidence, or its absence stated
+* OND observation boundary and residue channels
+* unknowns, stated as unknowns — never inferred from a green exit code
+* derived grade, computed from the above; never self-assigned
+
+The Agda scaffold (`proof/agda/ZigzagScaffold.agda`, `gradeA-sound`) proves
+the top grade is unreachable unless every evidence field holds.
