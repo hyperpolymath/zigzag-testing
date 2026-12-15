@@ -645,6 +645,222 @@ trope-checker today.
   answers are proposals, tested by the frame audit.
 . *None.* Simplest to reason about. Forgoes E8.
 
+== 8. Assurance for human–machine programming
+
+Sections 8 to 10 were added on 15/12/2026 after an addendum relayed by the
+hub session. They do not change sections 1 to 7.
+
+=== 8.1 The gap in extant methods
+
+A person who directs a machine to write code, and does not read all of it,
+needs evidence that does not depend on the machine's own account. The
+common forms of evidence share one weakness: they come from the same
+standpoint as the code.
+
+[cols="2,4",options="header"]
+|===
+| Extant evidence | Why it falls short here
+| Tests written by the same author as the code | Code and test share blind spots. The test checks what the author thought of.
+| A green CI run | Says the gates that exist passed. Says nothing of gates that do not exist.
+| A coverage percentage | A declared metric. It can be filled without exercising what matters.
+| Review by a second model | A second opinion from a similar standpoint. It is not a check.
+| Full formal proof | Sound, but too costly for most changes, and it needs a specification the person may not be able to write.
+|===
+
+The table is `[RECALLED]` as a general claim. Three instances from this
+session are `[CHECKED]`. They do not prove the general claim, but each is
+the pattern in miniature: an artefact that describes itself as sound and
+fails the first independent check.
+
+. The Idris 2 port is described as "structurally identical" to the Agda
+  file. It does not compile (§1.2).
+. The coverage metric reads as complete over 36 pairs. One fixed route
+  fills it (§1.4, gap 2).
+. `.proven.toml` lists two gates as "enforced". Nothing enforces them
+  (§1.2).
+
+=== 8.2 What zigzag contributes
+
+Each item states what the person gains _without reading the code_. All are
+`[CONJECTURE]` as claims of usefulness; E2, E3 and E8 test them.
+
+Intent as an inventory:: The person states concerns and the invariant each
+  owns. That is a specification written at the level a non-reader can
+  hold.
+Change-versus-declaration check:: The frame audit, applied to a change. A
+  change declared as "UI only" that writes inside the persistence
+  footprint is flagged. This is the most direct help for a person working
+  beside a machine, and it needs no proof skill to read.
+A harness shown able to fail:: Negative controls. A check that has never
+  failed is treated as unable to.
+A denominator the author cannot choose:: Derived from footprints (§3.2).
+A grade the author cannot assign:: Derived from the receipt, elsewhere
+  (ZZ-3, sound today).
+A stated residue:: What the sample does not support, as a number (§3.6).
+
+What zigzag does _not_ contribute: it does not tell the person whether the
+inventory is complete, and it does not replace proof. An unnamed concern is
+still an unnamed denominator.
+
+== 9. Asymmetry of knowers ("the god and the ant"): candidate homes
+
+This section surveys where the idea might properly live. It does not place
+it in zigzag.
+
+=== 9.1 What the estate already formalises
+
+All `[CHECKED]` by reading the files named.
+
+* echo-types, `EchoEpistemic.agda`: `Indist r g g'` is equality of role
+  `r`'s observation. `Knows r P y` is truth of `P` on the whole fibre over
+  `y`. Knowledge is what holds on everything you cannot tell apart.
+* choreographic-types, `Kripke.agda`: worlds are cuts consistent for every
+  party. A party's standpoint is its `view` at the cut. Knowledge is
+  factive. `knows-own-grade` follows from K-CUT-LOSS.
+* choreographic-types README: "party access 'q sees at least what p sees'
+  is epistemic-types' `Preorder` instantiated, and knowledge is monotone
+  along it".
+* choreographic-types, `AsyncKnowledge.agda`: the receiver of a message
+  knows it was sent; the sender does not know it was received. "Asynchrony
+  is what separates the two ends of a message."
+* nextgen-typing glossary: a _standpoint_ is "the agent, observer or
+  evidence state from which a claim is available"; a _warrant_ is evidence
+  from a standpoint, and "soundness needs a separate map".
+
+The canonical `hyperpolymath/epistemic-types` repository was not in this
+session's list and was not read. Everything about it here comes from the
+repositories that import or cite it.
+
+=== 9.2 A formal reading of the asymmetry
+
+`[CONJECTURE]`, assembled from the definitions above.
+
+Let two parties observe the same states through `obs_g` and `obs_a`. Call
+`g` _above_ `a` when `obs_a` factors through `obs_g`: there is `h` with
+`obs_a = h ∘ obs_g`. Then every fibre of `g` sits inside a fibre of `a`,
+and whatever `a` knows, `g` knows. The asymmetry is _strict_ when `h` has
+no section, which is the shape echo-types proves in
+`no-section-of-collapsing-map`.
+
+Three consequences follow, and they matter more than the definition.
+
+. *It is a preorder, not a ranking.* Two parties can be incomparable. Each
+  then holds a fibre the other cannot split.
+. *It is relative to a predicate.* A party can be above for one question
+  and below for another.
+. *Human and machine are usually incomparable.* The person sees intent and
+  does not see the code. The machine sees the code and does not see the
+  intent. Neither is the god. Each is the ant on the other's axis.
+
+That third point reframes the question. What matters is _what crosses
+between two incomparable standpoints_, and whether it arrives as a sound
+warrant, more than who is above.
+
+Axes on which one party can be above another:
+
+[cols="2,3,3",options="header"]
+|===
+| Axis | Formal handle | Estate home
+| Observation | Factoring of observations; fibre inclusion | echo-types (`Echo`, `Knows`), epistemic-types (`Preorder`)
+| Reversibility | Existence of a section; who can undo | echo-types (no-section results)
+| Timing | Who has seen which events at a cut | choreographic-types (`AsyncKnowledge`)
+| Resources | Who can afford the check | resource-algebra (grades along a route)
+| Authority | Who may assign a status | mathesis doctrine; zigzag's ZZ-3
+|===
+
+=== 9.3 Candidate homes, rated by fit
+
+Fit runs from 1 to 5. `[CONJECTURE]` throughout.
+
+[cols="2,1,5",options="header"]
+|===
+| Home | Fit | Reading
+| epistemic-types | 5 | *Start here.* The asymmetry is a statement about standpoints and the preorder between them. The open question the estate itself records is global soundness of warrants. Not read in this session.
+| choreographic-types (K-CUT) | 4 | The home for teams. A multi-human, multi-bot team is a choreography; each member's standpoint is a view at a cut. Present limits: finite, binary choice, no recursion.
+| echo-types | 4 | Supplies the measure. The size and shape of a fibre is how much a party cannot tell apart. It is the instrument, not the home.
+| resource-algebra | 3 | The resource axis only. Who can afford to verify is a real asymmetry between a person and a machine.
+| PanLL | 3 as surface, 1 as home | Known here only as the downstream environment in nextgen-typing's pipeline. The right place to _show_ a standpoint gap to a user. Not a place to define one.
+| typed-wasm level 12 | 2 | Tracks stale against fresh knowledge of shared memory. Its own header records that it "solves a DIFFERENT problem" and leaves the relation to epistemic-types as an open owner question.
+| zigzag-testing | 2 | See §9.4.
+|===
+
+=== 9.4 Are zigzag routes a natural place to measure it?
+
+*Not to define it. Yes, for one narrow measurement.*
+
+A zigzag oracle is an observation of the system. Experiment E5 already
+measures the fibre of that observation: which broken states the oracle
+cannot tell from good ones. That is a standpoint gap between the checker
+and the system, measured on real routes. It is the same mathematics as
+§9.2 at the scale of one harness.
+
+A receipt is also a warrant passed between standpoints: from the party
+that ran the routes to a party that did not. Whether that warrant is sound
+is the correspondence question the paper already leaves open.
+
+So zigzag is a _consumer and an instrument_ here. If the asymmetry of
+knowers is to be developed, the place to start is epistemic-types, with
+choreographic-types for teams. Zigzag should cite them and not restate
+them.
+
+== 10. Next stage, ready to start
+
+The idea survives the prior-art review in §2: nothing found rules it out,
+and nothing found shows the combination already assembled. That review is
+`[RECALLED]`, so "survives" means "not yet refuted", not "shown novel".
+
+Nothing below has been started. It awaits a go-ahead.
+
+=== 10.1 First experiment: E0 and E1
+
+E0, in this repository::
+  . Repair the Idris 2 port until `idris2 --check` exits 0.
+  . Add a CI job that runs
+    `agda --safe --without-K --cubical-compatible` on the scaffold.
+  . Emit a machine `praxis-deed` receipt in the shape mathesis reads.
+  . Pass: both checks exit 0; the receipt validates.
+E1, needs IDApTIK in scope::
+  . Add the single there-and-back route to the existing harness.
+  . Record the intersection metric for that route alone and for the suite.
+  . Pass or fail as in §5. A 100% score for the single route is the
+    expected result and settles decision D3.
+
+Estimated size: E0 is one small pull request here. E1 is one test and one
+receipt in IDApTIK.
+
+=== 10.2 First proof: ZZ-5
+
+. Move the scratch `Frame` module into `proof/agda/` as its own file, under
+  the canonical flags, importing the existing `Model`.
+. Write the Rocq and Lean recheck legs, with the statement correspondence
+  recorded.
+. Port the footprint declaration types to Idris 2 as the API.
+. Register nothing in mathesis until the machine receipt exists.
+
+Estimated size: about 60 lines of Agda, already checking; the two recheck
+legs are the real work.
+
+=== 10.3 How the ZZ claims should return to mathesis
+
+The hub reports that the four pins are being withdrawn for a time because
+this repository is missing from the census frame. I fetched mathesis #150
+and #154. `[CHECKED]`: #150 registers the four claims and re-pins them to
+this home. The head of #154 that I fetched only removes a blank line from
+`claims.jsonl`; I did not see the revert itself.
+
+When they return, they should come back changed:
+
+. After the census lists this repository, so the pins have a frame.
+. With a machine receipt in this repository, recording the canonical
+  invocation. The pin text should not cite "full Cubical" as its evidence.
+. Without ZZ-2 as it stands. It is the identity function. Either drop it,
+  or bring it back as ZZ-10 (§6, S4) once that is proved.
+. With the kind of ZZ-3 settled (decision D5).
+. With ZZ-5 added only when its receipt exists.
+
+Until then, `ungraded` is the correct status and the registry already
+derives it.
+
 == Appendix. Evidence index
 
 Scratch files were kept outside the repository and are not artefacts of
