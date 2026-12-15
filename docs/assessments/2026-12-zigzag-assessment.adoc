@@ -1,0 +1,889 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= Zigzag testing: assessment and design pass, December 2026
+:toc: macro
+:toclevels: 2
+
+Date: 15/12/2026. Scope: assessment and design only. No code, proof,
+receipt, licence or policy file in this repository is changed by this
+report.
+
+Every claim below carries one of three labels.
+
+`[CHECKED]`:: I ran it or read it in this session. The evidence is named.
+`[RECALLED]`:: Prior art stated from memory of the literature. I did not
+  re-read the sources in this session.
+`[CONJECTURE]`:: A proposal or expectation. Nothing here has tested it.
+
+toc::[]
+
+== Summary
+
+. *The repository is a seed, not yet a method that runs.* It holds eight
+  files: a paper, one Agda file, one Idris 2 file, three short notes and a
+  manifest. There is no executor, no route generator, no test suite, no CI,
+  no deed, no ROADMAP and no CLAUDE.md. `[CHECKED]`
+. *The Agda scaffold checks. The Idris 2 port does not.* The Agda file
+  passes under four flag sets, including the canonical one. The Idris 2
+  file fails to parse, and has at least three further type errors behind
+  the parse error. `[CHECKED]`
+. *The coverage metric does not measure what the paper says.* The Agda
+  relation `Crosses` is provably symmetric and equal to "one event touches
+  both aspects". The paper's ordered-pair metric is saturated by one
+  11-step route over six aspects. Both facts are machine-checked in
+  scratch. `[CHECKED]`
+. *Mathesis holds no mathematical zigzag.* It has no spans, cospans,
+  persistence, sheaves or cohomology. Its only zigzag content is the four
+  claim pins ZZ-1 to ZZ-4 and a link to the standards policy. The
+  mathematics has to be built; it cannot be imported. `[CHECKED]`
+. *Is it worth doing? Yes, in a narrow form, and only if three cheap
+  experiments pass.* No single ingredient is new. The candidate defining
+  feature is a coverage denominator that is _derived and falsifiable_
+  rather than declared, backed by a frame theorem, with a grade that the
+  tested repository cannot assign to itself. `[CONJECTURE]`
+. *The first proof is small and already checks in scratch.* "Touched-only
+  assertion from a good start is as strong as asserting every invariant
+  at every step, provided footprints are declared honestly." About 60
+  lines of Agda, no library, no postulate. `[CHECKED]` in scratch; it is
+  not a repository artefact and carries no receipt.
+
+== 1. Ground truth
+
+=== 1.1 What the repository contains
+
+`git ls-files` at `1429178` lists eight files. `[CHECKED]`
+
+[cols="2,3",options="header"]
+|===
+| File | What it is
+| `README.adoc` | Orientation and "honest limits".
+| `.proven.toml` | Manifest: two gates named "enforced", four "planned".
+| `docs/ZIGZAG-TESTING-PAPER.adoc` | The method, 572 lines.
+| `proof/agda/ZigzagScaffold.agda` | The model and four lemmas, 237 lines.
+| `proof/idris/ZigzagScaffold.idr` | A port, self-labelled unchecked.
+| `receipts/README.adoc` | Receipt fields, as prose.
+| `receipts/2026-12-14-agda-scaffold.adoc` | A hand-written receipt.
+| `examples/README.adoc` | Pointers to three other repositories.
+|===
+
+The brief asked me to read this repository's chora deed, ROADMAP and
+CLAUDE.md. *None of the three exists here.* `[CHECKED]` The normative
+policy lives in `metadatastician/standards`, which was outside this
+session's repository scope, so I did not read it. Statements about
+PROOF-POLICY below are taken from quotations in mathesis, trope-checker,
+resource-algebra and nextgen-typing.
+
+=== 1.2 What runs
+
+No prover was installed in the environment. I installed Agda 2.8.0.2 and
+Idris 2 0.8.0 through Nix and ran the files on scratch copies. The home
+receipt names Agda 2.9.0, so my run is a second witness on a different
+version, not a replay of the receipt.
+
+[cols="3,1,3",options="header"]
+|===
+| Command | Exit | Note
+| `agda --safe --without-K` | 0 | No warnings.
+| `agda --safe --cubical --without-K` | 0 | No warnings.
+| `agda --safe --without-K --cubical-compatible` | 0 | The canonical PROOF-POLICY §2.1 invocation. Not in the home receipt.
+| `agda --safe --erased-cubical --without-K` | 0 |
+| `idris2 --check ZigzagScaffold.idr` | 1 | Parse error at line 10: a `\|\|\|` doc comment before `parameters`.
+|===
+
+All five rows are `[CHECKED]`. The scaffold's SHA-256 matches the receipt
+(`03509b96…`). `[CHECKED]`
+
+I then neutralised the parse error on a scratch copy to see what lay
+behind it. Idris 2 reports three more errors: `soundEnd` does not unify
+(`s` against `t`), and `Noninterfering` and `residueSafe` use unbound
+names. `[CHECKED]` So the README's phrase "a structural port" is not yet
+true. The file's own "UNCHECKED" label was honest, and the check shows
+why the label mattered.
+
+There are no tests to run. `.proven.toml` lists `proof-regression` and
+`contract` as "enforced", but no workflow, hook or Justfile enforces
+anything. `[CHECKED]`
+
+=== 1.3 The route, receipt and grade model
+
+The Agda model takes six parameters: `Aspect`, `State`, `Event`, a `Step`
+relation, `Touched` (which aspects an event exercises) and `Inv` (the
+invariant each aspect owns).
+
+Route:: `Route s t` is a finite list of valid steps from `s` to `t`. It is
+  the free category on the step graph.
+Checked:: `Checked r` holds a proof of every invariant at every state
+  along the route.
+Receipt:: A record of nine booleans.
+Grade:: `deriveGrade` returns `gradeA` when all nine are true, otherwise
+  `gradePartial`.
+
+What the four registered lemmas actually say: `[CHECKED]` by reading the
+proofs.
+
+[cols="1,3,3",options="header"]
+|===
+| Pin | Lemma | Content
+| ZZ-1 | `sound-end`, `sound-start` | Projects the first or last field out of `Checked`. Structural, correct, small.
+| ZZ-2 | `control-sound` | The identity function: its hypothesis is its conclusion. It proves nothing.
+| ZZ-3 | `gradeA-sound` | `gradeA` implies the nine-way conjunction. Correct. `gradeNone` is unreachable.
+| ZZ-4 | `residue-safe` | One application of `cong`. Correct.
+|===
+
+=== 1.4 Gaps
+
+Listed in order of how much they weaken a zigzag claim.
+
+. *`Crosses` does not express an ordered crossing.* The constructor `later`
+  is redundant given `skip`, and the only base case is `here` (one event
+  touches both). I proved in scratch that `Crosses r a b` is equivalent to
+  "some single event on `r` touches both `a` and `b`", and that it is
+  symmetric. `[CHECKED]` The paper counts _n(n−1)_ ordered pairs; the
+  scaffold cannot tell `(a,b)` from `(b,a)`.
+. *The paper's intended metric is saturated by one route.* Take "some
+  event touches `a`, and that or a later event touches `b`". Over six
+  aspects the route `sec net sim ai per ui per ai sim net sec` covers all
+  36 ordered pairs. The one-way route does not. Both are checked by
+  `refl`. `[CHECKED]` A metric that one fixed route can fill says nothing
+  about interaction. The IDApTIK claim of "complete ordered-pair
+  intersection coverage" should be read in that light.
+. *Nothing connects the parts.* `Crosses`, `NegControl` and `Receipt` are
+  not related to each other or to `Checked`. A receipt's `coverageStated`
+  is a boolean that no route evidence feeds. `[CHECKED]`
+. *The receipt is prose.* Mathesis derives a grade only from a machine
+  `praxis-deed` receipt. The four pins are `ungraded` with the reason "no
+  machine receipt in the home repository". `[CHECKED]` in
+  `mathesis/docs/atlas/generated/registry.adoc`.
+. *The receipt's invocation would not count even as a machine receipt.*
+  Mathesis's registry test shows that `agda --safe --without-K M.agda`
+  derives `ungraded`. Full `--cubical` needs a reviewed proof profile, and
+  mathesis records that none exists. `[CHECKED]` in
+  `mathesis/tests/registry/claims-registry.test.mjs:137-139`.
+. *The pins may have the wrong kind.* Mathesis's claims-registry decision
+  says a statement in "Agda about the home repository's own functions and
+  types" is engineering and carries no grade. ZZ-3 is about this
+  repository's own `Receipt` record. `[CHECKED]` quotation; whether it
+  applies is an owner decision (§7, D5).
+. *No executor here.* All running evidence is in IDApTIK. I did not have
+  that repository in scope, so I repeat none of its figures.
+. `Nat` and `Σ` are defined in the scaffold and never used. `[CHECKED]`
+
+== 2. Prior art and honest worth
+
+=== 2.1 Comparison
+
+All rows are `[RECALLED]`.
+
+[cols="2,3,3",options="header"]
+|===
+| Tradition | What it already solves | What zigzag adds, if anything
+| Aspect-oriented programming | Modular cross-cutting _implementation_: join points, advice, weaving. Aspect interference is a known, studied problem. | Zigzag's "aspect" is a concern with an owned invariant, not a weaving unit. The nearer relative is the _feature interaction problem_ from telecoms and product-line testing.
+| Model-based testing | Routes from a state machine, with transition and transition-pair coverage. The W-method gives _complete_ suites under a stated fault model. | Nothing in route mechanics. Zigzag is weaker: it has no fault model, so no completeness result.
+| Stateful property-based testing | Seeded command sequences, a check after every step, shrinking, replay. | Nothing in mechanics. This _is_ zigzag's route engine.
+| Deterministic simulation testing | Seeded, replayable runs with injected faults and invariants at every step. | Nothing in mechanics. This is the strongest "already done" argument.
+| Metamorphic testing | Relations between runs, to stand in for a missing oracle. | Zigzag has no metamorphic relations yet. Commuting independent steps (§3.2) would be one.
+| Pairwise and combinatorial | Covering arrays; t-way sequence covering arrays for event orders. | Zigzag's ordered-pair metric _is_ 2-way sequence coverage over aspect labels. That metric is known to need only two sequences, which matches gap 2.
+| Coupling-based integration testing | Coverage of def-use pairs across module boundaries. | The closest prior art for a _semantic_ intersection. Zigzag would add a soundness theorem and a self-audit.
+| Separation logic | The frame rule: a step cannot disturb what it does not touch. | Zigzag would use the frame idea for _test accounting_, not for proof.
+|===
+
+=== 2.2 Is there a defining feature?
+
+*No single component is unsolved elsewhere.* I say that plainly. The
+paper says the same in its §3.
+
+There is one combination I have not seen assembled, and it is the
+candidate defining feature: `[CONJECTURE]`
+
+____
+A cross-cutting coverage denominator that is *derived* from declared
+footprints, *falsifiable* by the test run itself, and backed by a
+*theorem* that says exactly which checks may be skipped and which
+interactions cannot fail.
+____
+
+Three properties make it more than a relabelling.
+
+Derived, not declared:: The set of interactions to cover is computed from
+  which aspects share state. It is not the full list of label pairs.
+Falsifiable:: If an aspect's invariant changes value across a step that
+  declared it untouched, the declaration is wrong. The run reports it.
+  This attacks "inventory risk", which the paper lists as open.
+Not self-assigned:: The grade is a function of the receipt, computed
+  elsewhere. This part exists already and is sound (ZZ-3).
+
+Why this matters more with AI-written code: a declared metric can be
+filled by anything that learns its shape. Gap 2 shows that the present
+metric is filled by one fixed route. A model asked to raise the number
+will find that route. A derived, audited denominator is harder to fill
+without doing the work. `[CONJECTURE]`; experiment E8 tests it.
+
+This holds whether or not a language model takes part. The generator is
+untrusted in either case. Soundness sits in the checker and the receipt.
+
+=== 2.3 The case for "yes"
+
+* The failure class is real. Locally plausible changes that break a
+  different concern are what large volumes of generated code produce.
+* The estate already owns the three pieces that would make this typed:
+  a resource algebra for grading, fibres for what an observation loses,
+  and a cut theorem for parts and whole.
+* The receipt discipline is the scarce part, and it is already sound.
+* The first theorem is small, true and already checks.
+
+=== 2.4 The case for "no"
+
+* The mechanics are stateful property testing plus simulation testing.
+  A good library for those would deliver most of the practical value.
+* Eight files and one external application are thin grounds for a
+  programme of proofs in three provers.
+* The flagship metric is weak (gap 2) and the one port that was meant to
+  carry the API does not compile (§1.2).
+* Sheaves and persistence could become decoration. A formalism earns its
+  place only if it changes what gets tested or what gets claimed.
+* Declaring footprints costs effort. If engineers will not maintain them,
+  the derived denominator is fiction.
+
+=== 2.5 Verdict
+
+Worth doing, *narrowly*, and conditional on experiments E1 to E3 (§5).
+If face-directed routes do not find more cross-aspect faults than plain
+random walks at equal budget, stop the mathematics and keep only the
+receipt discipline. `[CONJECTURE]`
+
+== 3. The mathematics of aspects
+
+=== 3.1 Candidates and ratings
+
+Ratings run from 1 (poor) to 5 (strong). They are my judgement.
+
+[cols="3,1,1,4",options="header"]
+|===
+| Formalism | Elegance and correctness | Practical now | Reading
+| A. Frame and nerve: footprints, a frame theorem, the interaction complex | 4 | 5 | *The defining idea.* Small, true, changes what is tested.
+| B. Sheaf over an aspect site; obstructions as cohomology | 5 | 2 | *Most elegant long-term.* Trivial while there is one global state. Has content only for distributed observation.
+| C. Routes as paths; zigzags as spans and cospans; zigzag persistence | 4 | 2 | Routes are already the free category. Spans fit aspect views well. Persistence is a picture, not yet a tool.
+| D. Trace semantics; coinductive paths | 3 | 3 | Per-step checking is safety monitoring. No novelty. Coinduction is outside the canonical flag set.
+| E. Measure on route space; coverage as valuation | 3 | 4 | Turns "sampling is not proof" into a number. Prior art is strong. Good receipt field.
+| F. Typed invariants from resource-algebra, echo-types and trope-checker | 4 | 4 | Not a rival to A. It is how A's results are graded and how blind spots are typed.
+|===
+
+=== 3.2 A. Frame and nerve (the defining idea)
+
+*Setting.* State is a product over a set of locations. Each aspect `a`
+declares a footprint `fp a`: the locations its invariant reads. Each event
+`e` declares a write set `wr e`.
+
+*Three hypotheses.*
+
+H1:: An invariant reads only its footprint.
+H2:: A step writes only its declared write set.
+H3:: `Touched e a` holds whenever `wr e` meets `fp a`, decidably.
+
+*Frame lemma.* If `wr e` misses `fp a`, the step preserves `Inv a`.
+
+*Theorem ZZ-5 (touched-suffices).* From a start state where every
+invariant holds, asserting after each step only the invariants of the
+aspects that step touches yields the full `Checked` discipline.
+
+I wrote this against the existing `Model` module and it checks under
+`--safe --without-K --cubical-compatible` and under full `--cubical`, with
+no library and no postulate. `[CHECKED]` in scratch, Agda 2.8.0.2. It has
+no Rocq or Lean leg and no receipt. The core of it:
+
+[source,agda]
+----
+frame : (a : Aspect) → ((l : Loc) → wr e l → fp a l → ⊥)
+      → Step s e s' → Inv a s → Inv a s'
+frame a dis st = inv-local a (λ l fl → step-frame st l (λ w → dis l w fl))
+
+touched-suffices : AllInv s → CheckedT r → Checked r
+----
+
+*Why this is the smallest theorem that shows the idea is real.* It does
+three things that the present scaffold cannot.
+
+. It turns the paper's cost advice ("assert every invariant whose aspect
+  the step touched, and where cheap all of them") into a soundness result
+  with stated conditions.
+. Its contrapositive is a test. If an untouched invariant changes, H1, H2
+  or H3 is false for this system. That is the *frame audit*, a negative
+  control on the inventory itself.
+. It makes "intersection" semantic. Aspects `a` and `b` interact when some
+  event's write set meets both footprints. The sets of aspects that share
+  an event form a simplicial complex, the *interaction complex*. A fault
+  that breaks `Inv a` at step `e` must lie on a face containing `a`. Pairs
+  off the complex need no route. `[CONJECTURE]` as a stated corollary; it
+  follows from the frame lemma but is not written down.
+
+*What a zigzag then is.* A walk on the interaction complex. Coverage is
+the subcomplex the suite has swept. Pairwise coverage is the 1-skeleton.
+A fault that needs _k_ aspects at once lives on a (_k_−1)-face and is
+invisible below that dimension. `[CONJECTURE]`
+
+*Next lemma (ZZ-8).* If two events have disjoint read and write sets, they
+commute. Routes then count up to reordering of independent steps, which is
+the standard partial-order reduction. This gives the first metamorphic
+relation and removes redundant routes. `[RECALLED]` as mathematics;
+`[CONJECTURE]` as a fit to this model.
+
+=== 3.3 B. Sheaf over an aspect site
+
+Aspects form a cover. Each aspect sees a restriction of the state. A
+global state is a family of local views that agree on overlaps.
+
+With one global state held in one place, gluing is trivial: every local
+view is a restriction of the state you already have. The sheaf condition
+has *no content* there. `[CHECKED]` by inspection of `AllInv`, which is a
+product over one state.
+
+It gains content in two places.
+
+Distributed observation:: On BEAM actors there is no atomic global
+  snapshot. The harness holds local views only. "Each view satisfies its
+  invariant" does not give "some global state satisfies all of them"
+  unless the views come from a consistent cut. The paper names this as its
+  hardest open case.
+Behaviour, not state:: Compatible local routes need not be the projections
+  of any global route. That failure to glue is an intersection failure in
+  the exact sense. `[CONJECTURE]`
+
+The estate already has the first non-trivial instance. In
+choreographic-types, `kcut-loss` proves that grading commutes with
+projection across a consistent frontier. `[CHECKED]` quotation,
+`KCut.agda:101-102`. That is a parts-and-whole theorem. A sheaf
+formulation should begin by restating K-CUT, not by building a site.
+
+Cohomology as the measure of obstruction is attractive and known to give
+false negatives in the contextuality literature. `[RECALLED]` I would not
+promise it.
+
+=== 3.4 C. Paths, spans and persistence
+
+`Route` is the free category on the step graph. `[CHECKED]` by its
+definition.
+
+Spans give a clean reading of a crossing. If `S_a` and `S_b` are two
+aspect views and `S_ab` is the state they share, then `S_a ← S_ab → S_b`
+is a span. A route that crosses several aspects is a zigzag of such spans.
+The word then names real structure. `[CONJECTURE]`
+
+Persistence gives a picture of the paper's rule that "an intersection
+failure that self-heals by route end is still a failure". A violation born
+at step _i_ and gone at step _j_ is a finite bar. End-only assertion sees
+only infinite bars. `[CONJECTURE]` Interval decomposition is a theorem
+about vector-space representations, not about sets, so the picture does
+not transfer as a theorem. `[RECALLED]`
+
+=== 3.5 D. The journey as a trace
+
+`Route s t` is indexed by start and destination, so the journey is already
+typed by its endpoints. Per-step checking is monitoring of a safety
+property. Infinite routes would need coinduction, which needs
+`--guardedness`. Mathesis records that flag as outside PROOF-POLICY §2.1.
+`[CHECKED]` quotation. Finite routes suffice for testing.
+
+=== 3.6 E. Meaningful meandering as a measure
+
+A generator induces a probability measure on routes. Three honest numbers
+follow.
+
+Residual risk:: After _N_ independent routes with no failure, the mass of
+  failing routes under that measure is below about 3/_N_ at 95%.
+  `[RECALLED]`
+Discovery rate:: The chance that the next route sweeps a new face,
+  estimated from how many faces were seen exactly once. `[RECALLED]`
+Bias:: How far the generator's measure sits from uniform, so that a reader
+  knows what was favoured.
+
+These belong in the receipt. They state what the sample supports under a
+named measure, and no more.
+
+"Coverage as a valuation" has an estate-native form. trope-checker's
+calculus names "trope-the-valuation": grading a path by its weakest link,
+with the argmin locating the edge to repair. `[CHECKED]` quotation,
+`spec/calculus.adoc:42-45`. resource-algebra supplies the algebra: `⊗`
+for sequence, `⊕` for alternatives. `[CHECKED]`, `Core.agda:40-51`. A
+route's grade is the `⊗` of its steps. A suite's grade is the `⊕` of its
+routes. `[CONJECTURE]`
+
+=== 3.7 F. How the typing work plugs in
+
+resource-algebra:: Grade routes in any `ResourceAlgebra`. Replace the nine
+  booleans with the `Evidence` instance, where zigzag evidence is at best
+  `tested-only`. `Ledger.eff` already proves a row is only as strong as
+  the weakest row it depends on. `[CHECKED]` quotations. Note: this
+  algebra is an idempotent commutative monoid with a sequencing monoid. It
+  is not a separation algebra, so footprints in §3.2 are _not_ an instance
+  of it.
+echo-types:: `Echo f y` is the fibre of `f` over `y`. `[CHECKED]`,
+  `Echo.agda:16-17`. An oracle is an observation `o : State → Obs`. A
+  broken state is _undetectable_ exactly when it lies in the fibre over a
+  good observation. That types the paper's clock-jump case, where the
+  event log agrees between broken and unbroken runs. It would replace the
+  vacuous ZZ-2 with a real statement: a control is caught if and only if
+  it lies outside every good fibre. `[CONJECTURE]` Respect the boundary
+  invariant: "Echo IS-NOT a resource instance." `[CHECKED]` quotation.
+trope-checker:: The phrase "trope safety" does not occur in that
+  repository. `[CHECKED]` by search. What it offers is a verdict,
+  `p-sufficient` or `p-insufficient`, on a Trope IR graph, with a witness
+  edge. The natural use is to check the _receipt pipeline_: state, then
+  observation, then receipt field, then grade. Does enough of the
+  property-instance survive that chain for the declared use? The witness
+  edge names the weakest link. `[CONJECTURE]`; E6 tests whether the IR
+  fits.
+choreographic-types:: Parts and whole for multi-party routes (§3.3).
+typed-wasm:: Nothing to import. Its Idris 2 transcription of the resource
+  algebra shows the pattern for an API-level port, with correspondence
+  marked assumed. `[CHECKED]` quotation.
+
+== 4. Fit with the estate
+
+=== 4.1 Each repository's IS and IS-NOT
+
+All quotations are `[CHECKED]` against the cloned files.
+
+[cols="2,3,3",options="header"]
+|===
+| Repository | IS | IS-NOT (relevant part)
+| mathesis | "an atlas of the mathematics in other repositories, the theory that no single system owns" | "a prover", "a grade authority: it derives a grade and does not assign one", "a copy of the proofs or receipts of other repositories"
+| trope-checker | "a pure function from a language-neutral Trope IR to a sufficiency verdict" | "a language", "the vocabulary", "a store". "Depends on nothing (HC-1)."
+| echo-types | "Fiber-based structured loss" | "a new judgmental type theory"
+| resource-algebra | "Parametric resource algebra in Agda … and the derivation of a proof-ledger row's status" | "the K-CUT statement, which belongs in choreographic-types"
+| choreographic-types | "A pre-registration and research notebook"; K-CUT is the keystone | "a kernel or engine"
+| nextgen-typing | "the coordination monorepo" | "It does not contain compiler or application code"
+| typed-wasm | "a language-agnostic, verified compilation target" | Must not depend on downstream languages.
+|===
+
+The brief quotes mathesis as "describes, never asserts". That exact
+phrase is not in the repository. The canon wording is "Mathesis derives
+status from the receipts of the home repositories and does not assert
+it." `[CHECKED]`
+
+=== 4.2 What lives where
+
+[cols="2,4",options="header"]
+|===
+| Home | Content
+| zigzag-testing | The route model. Footprints, frame, ZZ-5, the interaction complex, the commutation lemma. The receipt schema and the Idris 2 API for it. Machine receipts for its own proofs.
+| standards | The normative policy text. Grade calibration. PROOF-POLICY.
+| mathesis | Claim pins and bridge records only. A sheaf theorem enters its theory shelf only if "no single system owns it" and "an estate rule, vocabulary or interface depends on it".
+| resource-algebra | Any new _generic_ law or instance. Nothing that names a route.
+| echo-types | Generic fibre lemmas. The blind-spot statement is zigzag's; the fibre is theirs.
+| choreographic-types | K-CUT and any multi-party cut theorem.
+| trope-checker | Nothing changes. Zigzag would be a producer of Trope IR. No dependency runs back.
+| nextgen-typing | A glossary entry and a row in its type-connections map.
+| Executors | In the system repositories: IDApTIK, Burble, Game-Server-Admin.
+|===
+
+=== 4.3 Matters beyond this repository
+
+For a running list. None is acted on here.
+
+* *standards*: the policy's ordered-pair coverage rule inherits gap 2.
+* *mathesis*: the ZZ pins describe an invocation that is not canonical.
+  Its `EXPLAINME.adoc` claim count is out of date.
+* *IDApTIK*: the "complete ordered-pair intersection coverage" statement
+  needs the caveat from gap 2.
+* *trope-checker*: one contributor document promises JSON output that
+  neither CLI emits.
+* *nextgen-typing*: XP-1's grade is recorded as both "2i" and "Grade 3".
+* *All typing repositories*: Agda versions differ (2.6.3, 2.6.4.3,
+  2.7.0.1, 2.8.0). A zigzag proof that imports from two of them needs one
+  pinned version.
+
+== 5. Empirical first
+
+Run these before any large work. Each has a pass and a fail criterion.
+None has been run. All expected outcomes are `[CONJECTURE]`.
+
+Target systems: IDApTIK (Rust), Burble (Elixir, concurrent), and
+Game-Server-Admin (fleet read-only routes).
+
+[cols="1,4,3,3",options="header"]
+|===
+| Id | Experiment | Pass | Fail
+| E0 | Hygiene gates. Idris 2 port type-checks. Agda checks under the canonical flags in CI and emits a machine receipt. | Exit 0 for both. Mathesis registry derives a grade above `ungraded` for ZZ-1. | Either gate red.
+| E1 | Saturation control. On IDApTIK, compute the present intersection metric for the single there-and-back route and for the full suite. | The single route scores below the suite. | The single route scores 100%. The metric is then declared non-discriminating. Expected.
+| E2 | Frame audit. Declare footprints and write sets. Run at least 10,000 steps asserting every invariant and comparing state outside each write set. | Zero frame violations after at most two revisions of the declarations. | Declarations cannot be made stable. The aspect cover is not real for that system.
+| E2− | Negative control for E2. Delete one footprint entry on purpose. | The audit flags it within the same step budget. | Not flagged. The audit cannot fail and proves nothing.
+| E3 | Fault discrimination. Seed at least 30 cross-aspect mutants per system. At equal step budget compare: (a) uniform random walk, (b) the present label-pair bias, (c) face-directed routes. | (c) kills more than (a), with a confidence interval that excludes zero, on at least two of three systems. | No difference. The meander does not matter. Keep receipts; stop the mathematics.
+| E3− | Negative control for E3. Repeat with single-aspect mutants. | No difference between (a), (b) and (c). | (c) wins here too. The gain is then generic, not cross-cutting.
+| E4 | Empirical shadow of ZZ-5. Run touched-only and all-invariant checking on the same routes, mutants included. | Identical verdicts on every route. At least twice the throughput. | Any disagreement. It is a footprint lie; report it as an E2 failure.
+| E5 | Blind spots. For each negative control, record whether the oracle's observation differs from the unbroken run. | Every aspect has at least one control outside the good fibre. | An aspect whose controls all sit inside the fibre. Its oracle is blind.
+| E6 | Trope IR fit. Lower one real receipt pipeline to Trope IR 0.2 by hand and run `tropecheck`. Then drop the seed from the pipeline. | Valid IR (exit 0 or 1, not 2). The lossy variant returns `p-insufficient` with the witness on the dropped edge. | Exit 2, or the witness lands elsewhere. The IR does not fit; drop "trope safety" for now.
+| E7 | Discovery rate. Estimate the chance that the next route sweeps a new face. Validate on held-out routes. | Prediction within a factor of two of the observed rate. | Outside that. Do not put the number in receipts.
+| E8 | Generator independence. Give a language model the old metric to maximise, then the face metric. Same checker, same budget. | Old metric: saturated with few mutants killed. Face metric: score tracks kills. All routes replay. | Both metrics are gamed equally. The derived denominator buys no resistance.
+|===
+
+Benchmarks to record alongside: steps per second, replay determinism over
+100 replays, receipt size, and time to first frame violation in E2−.
+
+Nothing in E0 to E8 needs Python. The harnesses are Rust and Elixir; the
+analysis is counting.
+
+== 6. Staged roadmap
+
+Rules, as quoted across the estate: theory in Agda under
+`--safe --without-K --cubical-compatible`, rechecked in Rocq and in Lean
+without Mathlib. APIs and engineering properties in Idris 2, which is off
+the grade ladder. No `postulate`, `Admitted`, `sorry`, `believe_me` or
+`assert_total`. `[CHECKED]` quotations from mathesis and resource-algebra;
+the policy file itself was not read.
+
+[cols="1,3,4",options="header"]
+|===
+| Stage | Work | Proof obligations
+| S0 | Hygiene. Deed, ROADMAP, CLAUDE.md. CI. Repair the Idris 2 port. Canonical flags. Machine receipt. Repair or retire `Crosses`. Run E0 and E1. | Re-check ZZ-1, ZZ-3, ZZ-4 under the canonical invocation. Retire ZZ-2 or replace it at S4.
+| S1 | *First proof: ZZ-5, touched-suffices.* Run E2, E2−, E4. | Agda (scratch version exists). Rocq and Lean recheck legs with reconciled statements. Idris 2: footprint declaration API.
+| S2 | Ordered crossing, stated correctly. The saturation result as a registered negative result. The interaction complex and face coverage. Run E3, E3−. | ZZ-6: `xs ++ reverse xs` saturates ordered pairs, for any finite inventory. ZZ-7: a violating step lies on a face containing the violated aspect.
+| S3 | Commutation of independent steps. Routes up to reordering. | ZZ-8: diamond lemma for disjoint read and write sets. `Checked` is stable under the swap.
+| S4 | Typed grading and blind spots. Run E5, E6, E7. | ZZ-9: route grade is a homomorphism, `grade (r ++ r') = grade r ⊗ grade r'`, for any `ResourceAlgebra`. ZZ-10: a control is caught iff it lies outside every good fibre. Idris 2: receipt schema and `deriveGrade` over `Evidence`.
+| S5 | Distributed routes. Only if Burble passes E2. | Restate K-CUT for aspect views. Any new cut theorem is proved in choreographic-types, not here.
+| S6 | Sheaf formulation. Only if S5 produced a real gluing failure. | A statement that would be true of any implementation, offered to the mathesis theory shelf under its admission rule.
+|===
+
+Gate between stages: S2 onward proceeds only if E3 passes. S5 and S6 are
+optional and may never be needed.
+
+*First proof to attempt: ZZ-5.* It is the smallest statement that changes
+practice, it is parametric and so counts as theory, and its Agda leg
+already checks in scratch.
+
+== 7. Owner decisions
+
+Each question lists the recommended option first. *[E]* marks the most
+elegant long-term option where it differs. Each has one option from
+outside the usual frame.
+
+*D1. Go or no-go, and at what scope?*
+
+. *Go narrow (recommended).* S0, S1 and experiments E0 to E4. Decide again
+  on the E3 result. Dependable: every step has a fail criterion.
+. *Full programme now. [E]* Commit to S0 through S6. Elegant; risks
+  proving theorems about a method nobody runs.
+. *Freeze as policy and receipts.* Keep the discipline, drop the
+  mathematics. Cheapest and safe; gap 2 stays.
+. *Outside the frame: dissolve it.* Move the receipt schema into
+  proven-tests-and-benches and the frame theorem into a stateful
+  property-testing library. No separate method to maintain.
+
+*D2. Which formalism defines the method?*
+
+. *Frame and nerve (recommended).* Checks today; changes what is tested.
+. *Sheaf-first. [E]* The most general account of parts and whole. Trivial
+  until observation is distributed.
+. *Measure-first.* Strongest for honest residual-risk statements. Says
+  nothing about aspects as such.
+. *Outside the frame: no formalism.* Treat zigzag as a receipt format over
+  any existing test engine.
+
+*D3. What is an intersection?*
+
+. *Shared footprint (recommended, and [E]).* Semantic, derived, auditable.
+  Costs footprint declarations.
+. *Ordered label pair, repaired.* Keeps the paper's wording. Still
+  saturated by one route.
+. *t-way sequence coverage over events.* Known theory, real tools. Grows
+  fast with _t_.
+. *Outside the frame: mined, not declared.* Infer footprints from traces
+  of state reads and writes. No declarations to maintain; no ownership
+  either.
+
+*D4. What does "trope safety" mean for zigzag?* The term does not exist in
+trope-checker today.
+
+. *The receipt pipeline is `p-sufficient` (recommended).* Uses the checker
+  as built. Depends on E6.
+. *Bottleneck grading of routes. [E]* "Trope-the-valuation": weakest link
+  with a located edge. Lives in the resource algebra, not the checker.
+. *Both.* Clear only if the two senses are named apart, as the calculus
+  itself demands.
+. *Outside the frame: do not adopt the term.* Say "sufficiency-checked
+  receipts" and leave "trope" to its home.
+
+*D5. What kind are ZZ-1 to ZZ-4?*
+
+. *Retire ZZ-2; keep ZZ-1 and ZZ-4 as theorems; ask standards about ZZ-3
+  (recommended).* ZZ-2 is the identity function. ZZ-3 concerns this
+  repository's own record.
+. *Reclassify all four as engineering.* Honest and simple. They then carry
+  no grade.
+. *Keep all four as theorems.* Least work. Risks a refusal at the registry.
+
+*D6. Stay within the canonical flag set?*
+
+. *Yes; finite routes only (recommended).* Every proof stays gradeable.
+. *Request a reviewed profile for coinduction. [E]* Needed for infinite
+  behaviours. A standards decision, not this repository's.
+. *Outside the frame: fuel-indexed routes.* Bounded unfolding with an
+  explicit bound in the receipt. No new flag.
+
+*D7. How does zigzag take the typing work?*
+
+. *Depend on resource-algebra; transcribe the two-line `Echo` (recommended).*
+  resource-algebra is builtins-only, so the scaffold stays library-free.
+  A mathesis bridge record ties the transcription to its source.
+. *Import both as Agda libraries. [E]* One definition, no drift. Pulls in
+  the standard library and forces one Agda version across three homes.
+. *Transcribe both.* Follows resource-algebra's own precedent. Two copies
+  to keep in step.
+
+*D8. Which systems for the experiments?*
+
+. *IDApTIK, Burble, Game-Server-Admin (recommended).* One sequential, one
+  concurrent, one read-only.
+. *IDApTIK only.* Fastest. One system cannot show the method generalises.
+. *Outside the frame: add a small open-source system from outside the
+  estate.* An external control against fitting the method to its own
+  authors' code.
+
+*D9. What role may a language model take?*
+
+. *Untrusted route generator only (recommended).* Soundness stays in the
+  checker. Most secure.
+. *Also an inventory challenger.* Asked "which concern is unnamed?". Its
+  answers are proposals, tested by the frame audit.
+. *None.* Simplest to reason about. Forgoes E8.
+
+== 8. Assurance for human–machine programming
+
+Sections 8 to 10 were added on 15/12/2026 after an addendum relayed by the
+hub session. They do not change sections 1 to 7.
+
+=== 8.1 The gap in extant methods
+
+A person who directs a machine to write code, and does not read all of it,
+needs evidence that does not depend on the machine's own account. The
+common forms of evidence share one weakness: they come from the same
+standpoint as the code.
+
+[cols="2,4",options="header"]
+|===
+| Extant evidence | Why it falls short here
+| Tests written by the same author as the code | Code and test share blind spots. The test checks what the author thought of.
+| A green CI run | Says the gates that exist passed. Says nothing of gates that do not exist.
+| A coverage percentage | A declared metric. It can be filled without exercising what matters.
+| Review by a second model | A second opinion from a similar standpoint. It is not a check.
+| Full formal proof | Sound, but too costly for most changes, and it needs a specification the person may not be able to write.
+|===
+
+The table is `[RECALLED]` as a general claim. Three instances from this
+session are `[CHECKED]`. They do not prove the general claim, but each is
+the pattern in miniature: an artefact that describes itself as sound and
+fails the first independent check.
+
+. The Idris 2 port is described as "structurally identical" to the Agda
+  file. It does not compile (§1.2).
+. The coverage metric reads as complete over 36 pairs. One fixed route
+  fills it (§1.4, gap 2).
+. `.proven.toml` lists two gates as "enforced". Nothing enforces them
+  (§1.2).
+
+=== 8.2 What zigzag contributes
+
+Each item states what the person gains _without reading the code_. All are
+`[CONJECTURE]` as claims of usefulness; E2, E3 and E8 test them.
+
+Intent as an inventory:: The person states concerns and the invariant each
+  owns. That is a specification written at the level a non-reader can
+  hold.
+Change-versus-declaration check:: The frame audit, applied to a change. A
+  change declared as "UI only" that writes inside the persistence
+  footprint is flagged. This is the most direct help for a person working
+  beside a machine, and it needs no proof skill to read.
+A harness shown able to fail:: Negative controls. A check that has never
+  failed is treated as unable to.
+A denominator the author cannot choose:: Derived from footprints (§3.2).
+A grade the author cannot assign:: Derived from the receipt, elsewhere
+  (ZZ-3, sound today).
+A stated residue:: What the sample does not support, as a number (§3.6).
+
+What zigzag does _not_ contribute: it does not tell the person whether the
+inventory is complete, and it does not replace proof. An unnamed concern is
+still an unnamed denominator.
+
+== 9. Asymmetry of knowers ("the god and the ant"): candidate homes
+
+This section surveys where the idea might properly live. It does not place
+it in zigzag.
+
+=== 9.1 What the estate already formalises
+
+All `[CHECKED]` by reading the files named.
+
+* echo-types, `EchoEpistemic.agda`: `Indist r g g'` is equality of role
+  `r`'s observation. `Knows r P y` is truth of `P` on the whole fibre over
+  `y`. Knowledge is what holds on everything you cannot tell apart.
+* choreographic-types, `Kripke.agda`: worlds are cuts consistent for every
+  party. A party's standpoint is its `view` at the cut. Knowledge is
+  factive. `knows-own-grade` follows from K-CUT-LOSS.
+* choreographic-types README: "party access 'q sees at least what p sees'
+  is epistemic-types' `Preorder` instantiated, and knowledge is monotone
+  along it".
+* choreographic-types, `AsyncKnowledge.agda`: the receiver of a message
+  knows it was sent; the sender does not know it was received. "Asynchrony
+  is what separates the two ends of a message."
+* nextgen-typing glossary: a _standpoint_ is "the agent, observer or
+  evidence state from which a claim is available"; a _warrant_ is evidence
+  from a standpoint, and "soundness needs a separate map".
+
+The canonical `hyperpolymath/epistemic-types` repository was not in this
+session's list and was not read. Everything about it here comes from the
+repositories that import or cite it.
+
+=== 9.2 A formal reading of the asymmetry
+
+`[CONJECTURE]`, assembled from the definitions above.
+
+Let two parties observe the same states through `obs_g` and `obs_a`. Call
+`g` _above_ `a` when `obs_a` factors through `obs_g`: there is `h` with
+`obs_a = h ∘ obs_g`. Then every fibre of `g` sits inside a fibre of `a`,
+and whatever `a` knows, `g` knows. The asymmetry is _strict_ when `h` has
+no section, which is the shape echo-types proves in
+`no-section-of-collapsing-map`.
+
+Three consequences follow, and they matter more than the definition.
+
+. *It is a preorder, not a ranking.* Two parties can be incomparable. Each
+  then holds a fibre the other cannot split.
+. *It is relative to a predicate.* A party can be above for one question
+  and below for another.
+. *Human and machine are usually incomparable.* The person sees intent and
+  does not see the code. The machine sees the code and does not see the
+  intent. Neither is the god. Each is the ant on the other's axis.
+
+That third point reframes the question. What matters is _what crosses
+between two incomparable standpoints_, and whether it arrives as a sound
+warrant, more than who is above.
+
+Axes on which one party can be above another:
+
+[cols="2,3,3",options="header"]
+|===
+| Axis | Formal handle | Estate home
+| Observation | Factoring of observations; fibre inclusion | echo-types (`Echo`, `Knows`), epistemic-types (`Preorder`)
+| Reversibility | Existence of a section; who can undo | echo-types (no-section results)
+| Timing | Who has seen which events at a cut | choreographic-types (`AsyncKnowledge`)
+| Resources | Who can afford the check | resource-algebra (grades along a route)
+| Authority | Who may assign a status | mathesis doctrine; zigzag's ZZ-3
+|===
+
+=== 9.3 Candidate homes, rated by fit
+
+Fit runs from 1 to 5. `[CONJECTURE]` throughout.
+
+[cols="2,1,5",options="header"]
+|===
+| Home | Fit | Reading
+| epistemic-types | 5 | *Start here.* The asymmetry is a statement about standpoints and the preorder between them. The open question the estate itself records is global soundness of warrants. Not read in this session.
+| choreographic-types (K-CUT) | 4 | The home for teams. A multi-human, multi-bot team is a choreography; each member's standpoint is a view at a cut. Present limits: finite, binary choice, no recursion.
+| echo-types | 4 | Supplies the measure. The size and shape of a fibre is how much a party cannot tell apart. It is the instrument, not the home.
+| resource-algebra | 3 | The resource axis only. Who can afford to verify is a real asymmetry between a person and a machine.
+| PanLL | 3 as surface, 1 as home | Known here only as the downstream environment in nextgen-typing's pipeline. The right place to _show_ a standpoint gap to a user. Not a place to define one.
+| typed-wasm level 12 | 2 | Tracks stale against fresh knowledge of shared memory. Its own header records that it "solves a DIFFERENT problem" and leaves the relation to epistemic-types as an open owner question.
+| zigzag-testing | 2 | See §9.4.
+|===
+
+=== 9.4 Are zigzag routes a natural place to measure it?
+
+*Not to define it. Yes, for one narrow measurement.*
+
+A zigzag oracle is an observation of the system. Experiment E5 already
+measures the fibre of that observation: which broken states the oracle
+cannot tell from good ones. That is a standpoint gap between the checker
+and the system, measured on real routes. It is the same mathematics as
+§9.2 at the scale of one harness.
+
+A receipt is also a warrant passed between standpoints: from the party
+that ran the routes to a party that did not. Whether that warrant is sound
+is the correspondence question the paper already leaves open.
+
+So zigzag is a _consumer and an instrument_ here. If the asymmetry of
+knowers is to be developed, the place to start is epistemic-types, with
+choreographic-types for teams. Zigzag should cite them and not restate
+them.
+
+== 10. Next stage, ready to start
+
+The idea survives the prior-art review in §2: nothing found rules it out,
+and nothing found shows the combination already assembled. That review is
+`[RECALLED]`, so "survives" means "not yet refuted", not "shown novel".
+
+Nothing below has been started. It awaits a go-ahead.
+
+=== 10.1 First experiment: E0 and E1
+
+E0, in this repository::
+  . Repair the Idris 2 port until `idris2 --check` exits 0.
+  . Add a CI job that runs
+    `agda --safe --without-K --cubical-compatible` on the scaffold.
+  . Emit a machine `praxis-deed` receipt in the shape mathesis reads.
+  . Pass: both checks exit 0; the receipt validates.
+E1, needs IDApTIK in scope::
+  . Add the single there-and-back route to the existing harness.
+  . Record the intersection metric for that route alone and for the suite.
+  . Pass or fail as in §5. A 100% score for the single route is the
+    expected result and settles decision D3.
+
+Estimated size: E0 is one small pull request here. E1 is one test and one
+receipt in IDApTIK.
+
+=== 10.2 First proof: ZZ-5
+
+. Move the scratch `Frame` module into `proof/agda/` as its own file, under
+  the canonical flags, importing the existing `Model`.
+. Write the Rocq and Lean recheck legs, with the statement correspondence
+  recorded.
+. Port the footprint declaration types to Idris 2 as the API.
+. Register nothing in mathesis until the machine receipt exists.
+
+Estimated size: about 60 lines of Agda, already checking; the two recheck
+legs are the real work.
+
+=== 10.3 How the ZZ claims should return to mathesis
+
+The hub reports that the four pins are being withdrawn for a time because
+this repository is missing from the census frame. I fetched mathesis #150
+and #154. `[CHECKED]`: #150 registers the four claims and re-pins them to
+this home. The head of #154 that I fetched only removes a blank line from
+`claims.jsonl`; I did not see the revert itself.
+
+When they return, they should come back changed:
+
+. After the census lists this repository, so the pins have a frame.
+. With a machine receipt in this repository, recording the canonical
+  invocation. The pin text should not cite "full Cubical" as its evidence.
+. Without ZZ-2 as it stands. It is the identity function. Either drop it,
+  or bring it back as ZZ-10 (§6, S4) once that is proved.
+. With the kind of ZZ-3 settled (decision D5).
+. With ZZ-5 added only when its receipt exists.
+
+Until then, `ungraded` is the correct status and the registry already
+derives it.
+
+== Appendix. Evidence index
+
+Scratch files were kept outside the repository and are not artefacts of
+record. Each was checked with Agda 2.8.0.2 under
+`--safe --without-K --cubical-compatible` and under
+`--safe --cubical --without-K`, exit 0.
+
+[cols="2,4",options="header"]
+|===
+| Probe | Statement checked
+| P1 `collapse`, `expand` | `Crosses r a b` is equivalent to "one event on `r` touches both".
+| P1 `crosses-sym` | `Crosses r a b → Crosses r b a`.
+| P2 `one-route-saturates` | The 11-step route covers all 36 ordered pairs over six aspects.
+| P2 `one-way-does-not` | The 6-step one-way route does not. The check can fail.
+| Frame `frame` | A step whose write set misses a footprint preserves that invariant.
+| Frame `touched-suffices` | `AllInv s → CheckedT r → Checked r`.
+|===
+
+Repositories read, at these commits: mathesis `c245934`, trope-checker
+`e4ba2b4`, echo-types `9a0fd52`, typed-wasm `2bfcb88`, choreographic-types
+`0593563`, resource-algebra `d02ec24`, nextgen-typing `80b9d4a`. Three
+were surveyed by delegated readers; I re-read the quotations used above
+against the files.
+
+Not read: `metadatastician/standards` (policy and PROOF-POLICY), IDApTIK,
+Burble, Game-Server-Admin.
