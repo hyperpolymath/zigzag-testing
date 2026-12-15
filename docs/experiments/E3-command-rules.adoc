@@ -1,0 +1,127 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (seventh run): rules on what a command may do
+
+Status of this file: the design, criteria and predictions below were
+written and committed *before* the rules were implemented or anything was
+run. Results are added underneath in a later commit.
+
+The sixth run (`E3-cooldowns.adoc`) is in zigzag-testing PR 16 and
+IDApTIK PR 356, neither merged when this was written. This run builds on
+that harness.
+
+== Why
+
+After six runs two of the nine original live faults are flagged by no
+owned invariant:
+
+* F2: a pause command always pauses, so a run cannot resume.
+* F3: the guard on entering crisis is dropped.
+
+Neither moves a meter the wrong way. Both let a command do something it
+should not. The rules below relate a command, or an event, to the change
+in state across the tick that carried it.
+
+== The rules
+
+Pause, owned by Ui:: After a tick, or a snapshot-and-restore, the run is
+  paused exactly when the last pause command issued in it said so; with
+  no pause command, exactly when it was paused before.
+
+Phase, owned by Ai:: The phase-change events a tick emits form a chain
+  from the phase before the tick to the phase after it. Every link moves
+  strictly forward (quiet, crisis, result). The number of crisis-began
+  events equals the number of links that enter crisis. A tick with no
+  phase-change event leaves the phase as it was.
+
+Both are exact; no tick is unclassified. They rest on a reading of the
+source: the paused flag is written only by a pause command, a restart
+(which the harness never issues) and restore; the phase is written at two
+sites, entering crisis and finishing a run, and each emits its event.
+D1 tests that reading.
+
+Stated in Idris 2 beside the other rules, with fixtures, and mirrored in
+the Rust harness.
+
+== A gap in the sixth run, found while designing this one
+
+In the sixth run F6 (ending a run no longer sets the phase to Result)
+changed the long run's outcome and no invariant fired. Reading the
+harness explains it: the long run checks the meter and cooldown rules but
+not the state invariants, among them Ui's "a run that has ended is in the
+Result phase". This run adds the state invariants to the long run.
+`[CONJECTURE until run]` That is the whole reason.
+
+== Reach, measured on unchanged code before any fault is read
+
+Over the 64 routes, the 2401 sequences and the long run:
+
+* ticks where a resume was issued to a paused run (F2's target);
+* ticks where force-crisis was issued to a run that was not paused and
+  not in the quiet phase (F3's target);
+* sequences that snapshot a paused run (F8's target under the pause
+  rule);
+* phase-change events, by link.
+
+A criterion whose target count is zero is _not evaluable_.
+
+== Faults
+
+F1 to F13 as before, and two new ones:
+
+[cols="1,4",options="header"]
+|===
+| Id | Change
+| F14 | A pause command changes nothing (its event is still emitted).
+| F15 | Entering crisis does not emit the crisis-began event.
+|===
+
+== Criteria, fixed in advance
+
+D1, no false alarm:: On unchanged code neither rule fails on the 64
+  routes, the 2401 sequences or the long run, which runs to its end.
+  *Fail:* any failure, reported with its count before any rule is
+  changed; any change is labelled as made after seeing results.
+D2, the pause fault:: F2 is flagged with owner Ui on at least one
+  sequence and at least one route. *Fail:* flagged on none of either
+  kind that reaches its target.
+D3, the crisis fault:: F3 is flagged with owner Ai on at least one
+  sequence and at least one route, where reached. *Fail:* reached and
+  unflagged.
+D4, the new faults:: F14 is flagged with owner Ui and F15 with owner Ai,
+  each on at least one sequence and one route.
+D5, the snapshot fault:: F8 is flagged with owner Ui on every sequence
+  that snapshots a paused run on unchanged code; that count is at least
+  the 76 of earlier runs. *Fail:* any such sequence unflagged.
+D6, the long run and F6:: With the state invariants added, F6 is flagged
+  on the long run, with owner Ui. *Fail:* unflagged; the conjecture above
+  is then wrong.
+D7, nothing else moves:: For F1, F4, F5, F7 and F9 to F13 the counts of
+  sequences and routes flagged equal the sixth run's. F6 on routes stays
+  at 40, owner Ui. *Fail:* any count differs.
+D8, the mirror:: Idris 2 builds with `--total`; fixtures hold by `Refl`;
+  the Rust mirror agrees on every fixture; a wrong fixture is rejected by
+  both.
+
+== Predictions
+
+* D1: I expect the pause rule to pass. The phase rule may fail at the end
+  of a run if finishing can be reached twice, which would emit a link
+  from result to result. I have not traced that.
+* F2 is flagged on every sequence with a resume after a pause: the
+  resume leaves the run paused.
+* F3 is flagged wherever a second force-crisis lands on a running,
+  non-quiet run: the event says crisis to crisis, which is not forward.
+* F7 keeps its owner, Persistence: the round-trip check runs first.
+* With D2 and D3 met, every one of the nine original live faults is
+  flagged by an owned invariant somewhere, F1 by its directed test only.
+
+== Limits known in advance
+
+* F2 and F3 predate the rules, but the rules were written to catch them.
+  F14 and F15 were written with the rules in view.
+* A rule that mirrors the implementation closely can only catch
+  departures from it. "The last pause command wins" restates what the
+  code does; whether that is what it should do is a design question this
+  does not answer.
+* One system, one scenario, one difficulty.
+* The mirror between Idris 2 and Rust is kept by shared fixtures.
