@@ -1,0 +1,49 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (third run): a Persistence step that acts on the live run
+
+Status of this file: the criterion and predictions below were written and
+committed *before* the harness change was made or any rerun was started.
+Results are added underneath in a later commit.
+
+== Change under test
+
+In IDApTIK's zigzag harness the Persistence step restores a throwaway
+copy of the run. The change makes it snapshot the live run and replace
+the live run with the restored one. Nothing else in the harness changes.
+
+== Fixed before the rerun
+
+Same ten faults, same seeds (0 to 255), same two generators
+(`uniform6`, `causal5`), same control scripts as the second attempt.
+Counts are reported as _n_ of 256. No percentage is offered as a claim.
+
+[cols="1,4",options="header"]
+|===
+| Id | Criterion
+| C1 | *Positive control.* A purpose-written test detects fault F8 (snapshot records the run as not paused). It must pass on the unfaulted tree and fail on the faulted one.
+| C2 | *Negative control.* On the unfaulted tree with the live step, no route and no control script reports an invariant failure, and IDApTIK's existing zigzag tests still pass.
+| C3 | *Reach.* F8 is detected by at least 1 of 256 `uniform6` routes.
+| C4 | *Behaviour.* The number of unfaulted `uniform6` routes whose event log or final state differs between the old harness and the live one is reported. Any non-zero count is a finding about live restore, to be explained and not hidden.
+|===
+
+`causal5` never runs a Persistence step, so it cannot reach F8 by
+construction. Its count is reported and is expected to be 0. That is a
+limit of how `causal5` was derived, not a result about generators.
+
+== Prediction, stated in advance
+
+I expect *C3 to fail*: 0 of 256.
+
+Reason: a route is a sequence of aspect steps, each 30 ticks. The Ui step
+pauses at its tick 0 and resumes at its tick 2. A Persistence step
+therefore never begins while the run is paused. Making the step live
+removes one obstacle and leaves another: the two actions cannot overlap
+in time, because steps do not interleave.
+
+If C3 fails for that reason, the finding is that reach is limited by the
+grain of a step as well as by what each step does. No further change to
+IDApTIK will be made in this run to force a pass.
+
+== Limits known in advance
+
+One cross-aspect fault. The faults are mine. One system, one scenario.
