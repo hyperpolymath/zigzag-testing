@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (sixth run): invariants on cooldown timers
+
+Status of this file: the design, criteria and predictions below were
+written and committed *before* the invariants were implemented or
+anything was run. Results are added underneath in a later commit.
+
+== Why
+
+The fifth run left F5 (an uplink never sets its cooldown) unflagged by any
+owned invariant. A cooldown is a clamped countdown, `max(0, cd - dt)` each
+tick, so a range check on it cannot fail either. The fifth run's method
+applies: state the invariant on a pair of states.
+
+== The invariants
+
+For each of the four uplink kinds, across one tick, with `cooldown` the
+kind's configured cooldown and `dt` one tick:
+
+[cols="2,4",options="header"]
+|===
+| Tick, for this kind | Must hold
+| The clock did not move | The timer is unchanged.
+| An uplink of this kind was accepted | The timer was at zero before the tick. After it, the timer is at most `cooldown` and at least `cooldown - dt`.
+| The clock moved and no uplink of this kind was accepted | The timer is exactly `max(0, before - dt)`.
+| Every tick | The timer is at least zero and at most `cooldown`.
+|===
+
+Comparisons allow 10^-9^. Owner: Network, as a proposal; the uplink
+economy's other rule (bandwidth) is already Network's. Stated in Idris 2
+beside the meter rules, with fixtures; the Rust harness mirrors them.
+
+Unlike the meter rules there is no unclassified tick: every tick of every
+kind falls in one of the first three rows. That rests on a claim read
+from the source: only an accepted uplink of a kind raises that kind's
+timer, and only the per-tick countdown lowers it. I found two sites that
+write the timer outside tests, one for each. C1 tests the claim.
+
+The net-hack cooldown is a fifth timer of the same shape. It is left out:
+no route or sequence issues a net hack.
+
+== Where they run
+
+After every tick of the 64 seeded routes and every action of the 2401
+depth-4 sequences, and, new in this run after the fifth run's lesson, on
+one long run of unchanged code: 6000 ticks, a pivot first, then a camera
+uplink requested on every tick. The long run is a reach test for the
+invariant itself.
+
+== Reach, measured before any fault
+
+On unchanged code the probe counts, over routes, sequences and the long
+run: ticks where an uplink was accepted; ticks where a timer was above
+zero and counting down; and uplinks denied for cooldown. A fault whose
+target class has a count of zero cannot be reached, and its criterion is
+then _not evaluable_. These counts are reported before the fault runs
+are looked at.
+
+== Faults
+
+F5 as before, and three new ones, each a one-line change:
+
+[cols="1,4",options="header"]
+|===
+| Id | Change
+| F5 | An uplink never sets its cooldown.
+| F11 | The cooldown gate on an uplink is dropped.
+| F12 | Cooldown timers do not count down.
+| F13 | Cooldown timers count down at twice the rate.
+|===
+
+== Criteria, fixed in advance
+
+C1, no false alarm:: On unchanged code no cooldown rule fails on the 64
+  routes, the 2401 sequences, or the long run. *Fail:* any failure. A
+  failure is reported with its count before any rule is changed, and any
+  change is labelled as made after seeing results.
+C2, the fault left over:: F5 is flagged with owner Network on every
+  sequence in which an uplink is accepted on unchanged code (196 in the
+  fifth run), and on at least one route. *Fail:* any such sequence
+  unflagged, or no route.
+C3, the gate:: If unchanged code denies at least one uplink for cooldown
+  somewhere in the reach counts, F11 is flagged with owner Network on at
+  least one run of that kind. *Fail:* reached and unflagged.
+C4, the countdown:: F12 and F13 are each flagged with owner Network on
+  at least one sequence and one route. *Fail:* either is flagged on none.
+C5, nothing else moves:: For F1 to F4 and F6 to F10 the count of
+  sequences and routes flagged by an invariant is the same as in the
+  fifth run. *Fail:* any count differs.
+C6, the mirror:: The Idris 2 package builds with `--total`, the fixtures
+  hold by `Refl`, the Rust mirror agrees on every fixture, and a wrong
+  fixture is rejected by Idris 2 and, this time, by the Rust test.
+
+== Predictions
+
+* C1 passes. I am less sure than last time's wording would suggest: the
+  fifth run's wrong rule was also read off the source.
+* F5 is flagged exactly where an uplink is accepted: 196 sequences.
+* F11 is reachable only on the long run and on sequences with two camera
+  uplinks after a pivot; it is flagged there.
+* F12 and F13 are flagged on every sequence with a tick after an accepted
+  uplink, and on most routes.
+* F2 and F3 stay visible only as a difference from unchanged code.
+  Invariants then flag 6 of the 9 original live faults on routes or
+  sequences (F4, F5, F6, F7, F9, F10), with F8 on sequences only.
+
+== Limits known in advance
+
+* The faults are mine and the new three were written with the rules in
+  view. C2 to C4 show the rules can fail.
+* One system, one scenario, one difficulty.
+* The mirror between Idris 2 and Rust is kept by shared fixtures.
+* Every build is forced, in its own checkout, after the stale-build
+  hazard of the fifth run.
