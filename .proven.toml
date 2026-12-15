@@ -4,11 +4,14 @@
 schema = "proven/manifest/v1"
 
 [enforced]
-proof-regression = "agda --safe --without-K proof/agda/ZigzagScaffold.agda"
-contract = "receipt fields per receipts/README.adoc; grade derived, never assigned"
+proof-regression = "bash scripts/check-proofs.sh all (.github/workflows/proofs.yml): Agda --safe --without-K --cubical-compatible, Rocq and Lean recheck legs, Idris 2 typecheck"
+mutation = "bash scripts/check-proofs-selftest.sh all: each broken copy of proof/ must fail the gate"
+
+[stated-not-enforced]
+contract = "receipt fields per receipts/README.adoc; grade derived, never assigned. No gate checks a receipt yet."
 
 [planned]
-type-safe-negative = "Idris 2 scaffold typecheck in CI (port currently unchecked)"
 property = "seeded route generation with replay"
-mutation = "negative controls per aspect invariant"
+negative-controls = "negative controls per aspect invariant, in an executor"
 coverage = "aspect/transition/intersection denominators from receipts"
+machine-receipt = "praxis-deed proof receipt from CI run records, via the shared standards generator"

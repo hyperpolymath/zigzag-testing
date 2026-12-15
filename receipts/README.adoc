@@ -18,3 +18,16 @@ standards `ZIGZAG-TESTING.adoc` §5):
 
 The Agda scaffold (`proof/agda/ZigzagScaffold.agda`, `gradeA-sound`) proves
 the top grade is unreachable unless every evidence field holds.
+
+== Proof receipts: what exists and what does not
+
+`2026-12-14-agda-scaffold.adoc` is a hand-written note. It is not a machine
+receipt, and its invocation omits `--cubical-compatible`, so the Mathesis
+registry derives `ungraded` from it.
+
+`.github/workflows/proofs.yml` now runs the canonical invocation and the
+Rocq, Lean and Idris 2 legs on every pull request. It writes a run summary,
+not a receipt. A machine `praxis-deed` receipt is generated from run
+records by the shared standards generator; that generator is not wired
+into this repository yet. Until it is, every claim here stays `ungraded`,
+and that is the correct status.

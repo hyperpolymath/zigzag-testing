@@ -13,16 +13,21 @@ self-assigned.
   (receipts section merged in standards PR #1812).
 * Paper: link:docs/ZIGZAG-TESTING-PAPER.adoc[docs/ZIGZAG-TESTING-PAPER.adoc]
   (also standards PR #1813, awaiting review).
-* Proof scaffold: `proof/agda/ZigzagScaffold.agda` — checked with Agda 2.9.0,
-  `--safe --without-K` and full Cubical (`--safe --cubical --without-K`),
-  no postulates, no stdlib, no warnings. `proof/idris/ZigzagScaffold.idr`
-  is a structural port, *unchecked* until CI typechecks it.
+* Proofs: `proof/agda/ZigzagScaffold.agda` (the model, ZZ-1 to ZZ-4) and
+  `proof/agda/ZigzagFrame.agda` (frame lemma and ZZ-5, touched-suffices).
+  Checked by `bash scripts/check-proofs.sh all` and in CI under
+  `agda --safe --without-K --cubical-compatible -W error`, no postulates,
+  no stdlib. ZZ-5 has Rocq and Lean recheck legs (`proof/rocq`,
+  `proof/lean`), no axioms; their statement correspondence is proposed,
+  not yet reviewed (`proof/CORRESPONDENCE.adoc`). The Idris 2 files in
+  `proof/idris` type-check under Idris 2 0.8.0; they are the API shape,
+  not proofs of record.
 * Receipt schema: link:receipts/README.adoc[receipts/README.adoc].
 * Worked examples: link:examples/README.adoc[examples/README.adoc]
   (IDApTIK first; Game-Server-Admin and Burble advanced-testing consumers next).
 * Discovery: registered in the Mathesis integrated maths registry / proof
   atlas (`hyperpolymath/mathesis`, `docs/atlas/claims/claims.jsonl`) as
-  `metadatastician/standards#ZZ-1` to `#ZZ-4`, *ungraded* — no machine
+  ZZ-1 to ZZ-4, *ungraded* — no machine
   receipt yet, and no grade is claimed here either.
 
 == Honest limits

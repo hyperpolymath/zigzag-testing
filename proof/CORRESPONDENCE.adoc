@@ -1,0 +1,44 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= Statement correspondence: frame and ZZ-5
+
+The Agda file is the proof of record. The Rocq and Lean files re-prove the
+same two statements by hand. This table says how each name and each
+hypothesis lines up, and where the three statements differ.
+
+State of this record: *proposed by the author of the legs, not yet
+reviewed.* It is not a `RECONCILED` correspondence until a reviewer signs
+it off under PROOF-POLICY §2.2.
+
+[cols="2,2,2,2",options="header"]
+|===
+| Item | Agda `ZigzagFrame.agda` | Rocq `ZigzagFrame.v` | Lean `ZigzagFrame.lean`
+| State | `(l : Loc) → Val l` | `forall l, Val l` | `(l : Loc) → Val l`
+| Disjointness | `Misses e a` | `Misses e a` | `Misses fp wr e a`
+| H1 | `inv-local` | `inv_local` | `inv_local`
+| H2 | `step-frame` | `step_frame` | `step_frame`
+| H3 | `touched?` | `touched_dec` | `touched_dec`
+| Frame lemma | `frame` | `frame` | `frame`
+| ZZ-5 | `touched-suffices` | `touched_suffices` | `touched_suffices`
+|===
+
+== Known differences
+
+Universe of propositions::
+  Agda states footprints, write sets, steps and invariants in `Set`. Rocq
+  and Lean state them in `Prop`. The Agda statement is therefore
+  proof-relevant and the other two are not. H3 is a sum in Agda and a
+  disjunction in Rocq and Lean.
+Routes::
+  `Route` is in `Set` (Agda) and `Type` (Rocq, Lean) in all three.
+  `Checked` and `CheckedT` are in `Set` in Agda and in `Prop` in the legs.
+Scaffold reuse::
+  The Agda file imports `Route` and `Checked` from `ZigzagScaffold.agda`.
+  The legs restate both, because the scaffold has no Rocq or Lean port.
+Negation in H2::
+  Agda writes `wr e l → ⊥`; Rocq writes `~ wr e l`; Lean writes `¬ wr e l`.
+  These unfold to the same thing.
+
+== What is not covered
+
+The legs cover `frame` and `touched-suffices` only. ZZ-1 to ZZ-4 have no
+Rocq or Lean leg.
