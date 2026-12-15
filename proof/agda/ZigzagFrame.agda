@@ -42,6 +42,11 @@ module Footprint
     (inv-local  : (a : Aspect) {s s' : State}
                 → ((l : Loc) → fp a l → s l ≡ s' l) → Inv a s → Inv a s')
     -- H2: a step writes only its declared write set.
+    -- Read `Step` as the causal effect of one command, not as a whole
+    -- tick of the system.  A tick that also runs ambient dynamics writes
+    -- nearly everything, so H2 then holds only for a write set too large
+    -- to be useful (experiment E2: per-tick write sets did not separate
+    -- IDApTIK's aspects; write sets measured against an idle twin did).
     (step-frame : {s s' : State} {e : Event} → Step s e s'
                 → (l : Loc) → (wr e l → ⊥) → s l ≡ s' l)
     -- H3: `Touched` over-approximates overlap, decidably.
