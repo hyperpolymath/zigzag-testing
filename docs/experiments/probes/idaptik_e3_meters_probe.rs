@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: CC-BY-SA-4.0
+// SPDX-License-Identifier: MPL-2.0
 // Probe for docs/experiments/E3-meter-transitions.adoc. Appended to a scratch
 // copy of IDApTIK's crates/idaptik-core/tests/zigzag.rs at 343f3fe; never
 // committed there. It also needs one line in MeterWatch::observe that
