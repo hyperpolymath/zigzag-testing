@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= Request for a reviewed proof profile: guarded coinduction
+
+Status: *draft for the owner to file with standards.* Nothing here is in
+force. Written without sight of PROOF-POLICY itself; its section numbers
+are taken from quotations in mathesis and trope-checker and should be
+checked before filing.
+
+== What is asked
+
+A reviewed proof profile, under PROOF-POLICY §2.1, that admits
+
+----
+agda --safe --without-K --cubical-compatible --guardedness
+----
+
+for a named set of modules in `hyperpolymath/zigzag-testing`.
+
+== Why it is needed
+
+A test route is finite, and every proof to date stays within the
+canonical flags. Three later statements are about behaviour that does not
+end:
+
+. a system that satisfies every invariant on _all_ routes, as the limit a
+  sampled suite is measured against;
+. a monitor that checks invariants along an unbounded run;
+. recursion in multi-party routes, which choreographic-types records as
+  open for the same reason.
+
+Each needs a coinductive type. Agda accepts those under `--safe` only
+with `--guardedness`, which mathesis records as outside §2.1.
+
+== What is not asked
+
+* Not full `--cubical`. No path types are needed.
+* Not sized types.
+* No change to the canonical invocation for any existing module.
+
+== Proposed review conditions
+
+. *A separate lane.* Coinductive modules live under `proof/agda/coinductive/`
+  and are checked by their own gate step. No canonical-flag module imports
+  from that directory.
+. *Named modules.* The profile lists each module it covers. A new module
+  needs the list amended.
+. *Still safe.* `--safe`, no postulates, `-W error`.
+. *Trusted base stated.* A receipt for a profile module lists the
+  primitives `--guardedness` brings in.
+. *Recheck legs.* Rocq (`CoInductive`) and Lean legs are required as for
+  any theorem, with the statement correspondence recorded. Where a leg
+  cannot state the coinductive type directly, the correspondence record
+  says how it was encoded.
+. *Grade.* Until the canon reader has a field for the profile, a profile
+  module is `ungraded`. That is accepted.
+
+== Alternative that needs no profile
+
+Fuel-indexed routes: a bound _n_ on unfolding, with every statement
+quantified over _n_ and the bound recorded in the receipt. This stays
+within the canonical flags. It is weaker: it says "for every bound", not
+"for the infinite behaviour". It is the fallback if the profile is
+refused, and the default until it is granted.
+
+== Who decides
+
+Standards. This repository does not adopt the flag on its own.

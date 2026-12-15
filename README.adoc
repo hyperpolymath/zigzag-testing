@@ -13,7 +13,9 @@ self-assigned.
   (receipts section merged in standards PR #1812).
 * Paper: link:docs/ZIGZAG-TESTING-PAPER.adoc[docs/ZIGZAG-TESTING-PAPER.adoc]
   (also standards PR #1813, awaiting review).
-* Proofs: `proof/agda/ZigzagScaffold.agda` (the model, ZZ-1 to ZZ-4) and
+* Plan and rulings: link:ROADMAP.adoc[ROADMAP.adoc].
+* Proofs: `proof/agda/ZigzagScaffold.agda` (the model; ZZ-1, ZZ-3, ZZ-4;
+  ZZ-2 retired), `proof/agda/ZigzagCrossing.agda` (what a route crosses) and
   `proof/agda/ZigzagFrame.agda` (frame lemma and ZZ-5, touched-suffices).
   Checked by `bash scripts/check-proofs.sh all` and in CI under
   `agda --safe --without-K --cubical-compatible -W error`, no postulates,
