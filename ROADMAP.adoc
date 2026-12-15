@@ -27,7 +27,7 @@ owner's rulings of 15/12/2026 on its nine decisions.
 |===
 | Stage | Content | State
 | S0 | Hygiene: proof CI, Idris 2 port, corrected crossing relations, ZZ-2 retired, E0 and E1. | E0 passed. E1 run: the metric fails (link:docs/experiments/E1-saturation.adoc[result]). Machine receipt outstanding.
-| S1 | ZZ-5 (touched-suffices) with Rocq and Lean legs. Footprint declarations for the first system. E2, E2−, E4. | ZZ-5 proved and merged. Experiments not started.
+| S1 | ZZ-5 (touched-suffices) with Rocq and Lean legs. Footprint declarations for the first system. E2, E2−, E4. | ZZ-5 proved and merged. E2 first part run on IDApTIK with mined footprints (link:docs/experiments/E2-mined-footprints.adoc[result]): tick-level footprints do not separate the aspects; counterfactual ones do. Declared audit, E2− and E4 not started.
 | S2 | The measure: route-space measure, residual risk and discovery rate as receipt fields. Face coverage, ordered-pair saturation (ZZ-6), violation locality (ZZ-7). E3, E3−, E7. | Not started.
 | S3 | Commutation of independent steps (ZZ-8). Routes up to reordering. | Not started.
 | S4 | Typed grading with resource-algebra (ZZ-9). Oracle blind spots as fibres (ZZ-10). E5, E6. | Not started. E6 waits on D4.

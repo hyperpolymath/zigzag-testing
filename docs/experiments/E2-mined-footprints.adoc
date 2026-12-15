@@ -1,0 +1,99 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E2 (first part): mined footprints on IDApTIK
+
+Run: 15/12/2026. System: IDApTIK at `012c8ab`, on a scratch copy; IDApTIK
+was not changed. Probes: link:probes/idaptik_zigzag_probes.rs[probes].
+Status: `[CHECKED]` for every number; `[CONJECTURE]` where marked.
+
+== Why mined, not declared
+
+E2 as planned audits _declared_ footprints. IDApTIK declares none, and it
+has no aspect-owned invariants: its harness asserts one set of global
+range checks after every tick, whatever aspect drove the step. So this
+first part takes decision D3's fourth option early and _mines_ write
+sets. The declared audit (E2 proper) is still to do.
+
+== Method
+
+State is the simulation's serialised state: 33 top-level fields. Routes
+are the harness's own, seeds 0 to 63, 24 aspect steps of up to 30 ticks.
+
+Naive mining:: Diff the state before and after each tick; attribute the
+  changed fields to the aspect driving that tick.
+Counterfactual mining:: Before each tick, fork the simulation from a
+  snapshot. Run the fork with no commands and the original with the
+  aspect's commands. Diff the two results. The difference is what the
+  aspect's step _caused_.
+
+== Results
+
+=== Naive mining does not separate the aspects
+
+Every aspect's ticks write 15 to 19 of the 33 fields, and 8 of the 9
+fields the invariants read. The reason is that an "event" is a whole
+simulation tick, and a tick runs everything. By this measure all six
+aspects touch all the same state, and the frame theorem removes nothing.
+
+=== Counterfactual mining does
+
+36,697 ticks. Control: two idle forks of the same state disagreed in 0
+ticks, so the instrument adds no noise.
+
+[cols="2,1,4",options="header"]
+|===
+| Aspect | Fields caused | Of the fields the invariants read
+| Persistence | 0 | none
+| Sim | 3 | `billy`, `player`
+| Ai | 7 | `alert`, `billy`, `phase`, `support`
+| Network | 11 | `alert`, `bandwidth`, `billy`, `support`
+| Security | 14 | `alert`, `bandwidth`, `billy`, `support`
+| Ui | 14 | `alert`, `bandwidth`, `billy`, `ended`, `phase`, `player`, `support`, `t`
+|===
+
+Shared fields between pairs of aspects range from 0 to 10. The five pairs
+that include Persistence share *no* field.
+
+== What this shows
+
+. *Five of the fifteen "intersections" are empty.* A Persistence step
+  issues no command, so it causes nothing a twin run does not. The
+  existing metric counts all five as covered (E1). The snapshot
+  round-trip in the harness runs on a throwaway copy, outside the step.
+. *The interaction structure is not uniform.* Network and Security share
+  ten fields; Sim shares one to two with most others. A route budget
+  spread evenly over label pairs is spent in the wrong places.
+  `[CONJECTURE]` until E3 measures fault detection.
+. *The unit of an event matters more than the footprint.* With the tick
+  as the event, nothing separates. With the command's causal effect as
+  the event, structure appears. The frame theorem's hypothesis H2 should
+  be read against the second.
+. *Ui is entangled with everything because of Pause.* Pausing stops the
+  clock, so the paused run differs from its idle twin in every field the
+  ambient dynamics touch. That is a real interaction, not an artefact.
+
+== Against E2's criteria
+
+[cols="2,4",options="header"]
+|===
+| Criterion | State
+| Declared footprints stable after two revisions, zero frame violations | *Not tested.* Nothing is declared yet.
+| E2−: a deleted footprint entry is flagged | *Not tested.* The control run here is weaker: it shows the instrument is deterministic, and it does detect a known injected write (`dead_nodes`, under Security only).
+| Naive, tick-level footprints separate the aspects | *Failed.* They do not.
+|===
+
+== Limits
+
+* Top-level fields only. `billy` and `player` are structs; a nested diff
+  would be finer and might split overlaps that appear here.
+* Mined write sets are lower bounds: a field never seen to change may
+  still be writable on a route not taken.
+* Causation is relative to the idle twin. A command whose effect equals
+  the idle behaviour shows as nothing.
+* One system, one scenario, 64 seeds.
+
+== Next
+
+. Propose declared footprints and aspect-owned invariants for IDApTIK from
+  these mined sets, as a draft pull request there, if the owner agrees.
+. Run the declared audit and E2− against them, then E4.
+. Repeat the counterfactual mining on Burble and Game-Server-Admin.
