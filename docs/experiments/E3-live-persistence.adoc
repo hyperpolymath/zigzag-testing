@@ -47,3 +47,81 @@ IDApTIK will be made in this run to force a pass.
 == Limits known in advance
 
 One cross-aspect fault. The faults are mine. One system, one scenario.
+
+== Results
+
+Added after the rerun, 15/12/2026. System: IDApTIK at `125ea22`: the tree
+merged as its pull request #342, plus one further commit that makes the
+Persistence step live. That commit was pushed after #342 merged, so it is
+not in IDApTIK's `main`; it is offered there as draft pull request #344. Scratch
+worktree. Status: `[CHECKED]` for every number.
+
+[cols="1,2,5",options="header"]
+|===
+| Id | Outcome | Evidence
+| C1 | *Passed* | `a_paused_run_stays_paused_through_snapshot_and_restore` passes on the unfaulted tree and fails on F8, at the assertion that the snapshot records the pause.
+| C2 | *Passed* | 0 invariant failures in the 523 unfaulted probe lines; the probe rerun was identical; IDApTIK's zigzag harness passes 11 tests, 0 failed.
+| C3 | *Failed, as predicted* | F8 detected by 0 of 256 `uniform6` routes.
+| C4 | No difference | 0 of 256 `uniform6` routes, 0 of 256 `causal5` routes, and none of the eleven control and single-aspect runs differ between the old harness and the live one.
+|===
+
+`causal5`: 0 of 256 on F8, as expected by construction.
+
+=== All ten faults
+
+Every count is the same as in the second attempt.
+
+[cols="1,2,2,2,2",options="header"]
+|===
+| Fault | uniform6 invariant | uniform6 diverged | causal5 invariant | causal5 diverged
+| F1 | 0 | 0 | 0 | 0
+| F2 | 0 | 240 | 0 | 250
+| F3 | 0 | 230 | 0 | 243
+| F4 | 0 | 235 | 0 | 248
+| F5 | 0 | 237 | 0 | 248
+| F6 | 192 | 192 | 189 | 189
+| F7 | 240 | 240 | 250 | 250
+| F8 | 0 | 0 | 0 | 0
+| F9 | 0 | 256 | 0 | 256
+| F10 | 0 | 256 | 0 | 256
+|===
+
+Counts are out of 256.
+
+== What this shows
+
+. *Live restore is transparent on this system.* Replacing the run with
+  its own restored snapshot changed no route's event log or final state.
+  Timing and random state survive the round trip. That is a positive
+  finding about IDApTIK's snapshots, and it is why making the step live
+  changed nothing else.
+. *Making the step live was necessary and not sufficient.* F8 is still
+  out of reach, for the reason predicted: the Ui step pauses at its tick 0
+  and resumes at its tick 2, so no Persistence step ever starts while the
+  run is paused. This was read from the harness's `step_aspect`; no route
+  was instrumented to count overlaps.
+. *The grain of a step limits reach.* A route is a sequence of whole
+  steps. An interaction that needs two aspects' actions to overlap in time
+  cannot be reached by reordering steps, however they are sampled. This
+  sharpens the lesson from E2, where the unit of an event mattered more
+  than the footprint.
+
+== What it does not show
+
+It does not compare generators on cross-aspect faults. There is still one
+such fault, and no route reaches it.
+
+== Consequence for the method
+
+In the terms of `ZigzagCrossing.agda`: F8 needs a _co-touch_, one event
+that touches both Ui and Persistence. The routes here only ever produce
+_then_ crossings, one aspect after another. A coverage notion built on
+ordered pairs cannot see the difference; one built on co-touch can.
+`[CONJECTURE]` as a general claim; it holds for this fault.
+
+== Options, not taken in this run
+
+. Steps finer than 30 ticks, so that two aspects' actions can interleave.
+. A step that carries actions of two aspects, declared as touching both.
+. Keep the harness as it is and cover such interactions with targeted
+  tests, as C1's test now does for this one.
