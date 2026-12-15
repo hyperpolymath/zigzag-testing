@@ -1,0 +1,100 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (first attempt): replaying real bugs on IDApTIK
+
+Run: 15/12/2026. System: IDApTIK at `012c8ab`, scratch worktrees; IDApTIK
+was not changed. Fault source chosen by the owner: revert past bug-fix
+commits. Oracle chosen by the owner: existing invariants and twin
+divergence, reported apart. Status: `[CHECKED]` for every number.
+
+== Result: the experiment could not be evaluated
+
+E3 asks whether footprint-directed routes find more cross-aspect faults
+than random walks. This attempt produced *no validated fault*, so the
+question was not answered. It is neither a pass nor a fail of E3's
+criterion.
+
+== What was done
+
+History held 58 commits touching `crates/idaptik-core/src`. Seven are
+behavioural fixes.
+
+[cols="1,3,2",options="header"]
+|===
+| Commit | Fix | Reverts onto current code?
+| `2d2d755` | Verify device identity on snapshot restore | No
+| `78688e0` | Refuse snapshots with unreachable wiring | No
+| `322b544` | Refuse three inputs that break a run | No
+| `ac3d237` | Explicit supported contract versions | No
+| `1212f4d` | Coverage-target ties resolve to declaration order | No
+| `1715e06` | Refuse inert `SignalLocked` interlocks | Yes
+| `2543573` | Billy badges through closed doors | Yes
+|===
+
+Four of the five that do not revert are guards that refuse malformed
+snapshots or definitions. A route over the standard scenario never
+supplies such input, so those faults would be out of reach of any route
+generator here, whatever its bias.
+
+== The positive control failed
+
+Before counting detections, each reverted tree was checked against
+IDApTIK's own tests. A revert that reintroduces a bug should turn the
+fix's regression test red.
+
+[cols="1,3",options="header"]
+|===
+| Reverted fix | IDApTIK's own tests on the reverted tree
+| `1715e06` | `power_network`: 34 passed, 0 failed. Full core suite: 0 failed.
+| `2543573` | `billy_doors`: 2 passed, 0 failed. Full core suite: 0 failed.
+|===
+
+The reverted source was what compiled: an injected compile error in the
+same tree stopped the build. For `2543573` the revert removes the
+`still_pressed_at_door` logic outright, and
+`billy_badges_through_a_closed_door_on_his_patrol` still passes.
+
+So neither revert is a confirmed live fault. The cause was not diagnosed.
+Either later changes made the old fix unnecessary, or the regression
+tests no longer guard it.
+
+== Detections, for the record
+
+256 routes per generator, 24 steps each. `uniform6` draws from all six
+aspects. `causal5` drops Persistence, which E2 found causes nothing.
+
+[cols="2,2,2,2",options="header"]
+|===
+| Reverted fix | Generator | Invariant failures | Routes diverging from the unmutated twin
+| `1715e06` | uniform6 | 0 | 0 of 256
+| `1715e06` | causal5 | 0 | 0 of 256
+| `2543573` | uniform6 | 0 | 0 of 256
+| `2543573` | causal5 | 0 | 0 of 256
+|===
+
+With no confirmed fault, zero detections means nothing either way.
+
+== What this does show
+
+. *Real bugs in this history are mostly input-validation gaps.* They sit
+  at the boundary where a definition or snapshot enters, not at the
+  crossing of two aspects inside a run. Zigzag routes as built do not
+  exercise that boundary.
+. *Two of IDApTIK's fixes can be reverted without any of its tests
+  failing.* That is worth its maintainers' attention, separately from
+  this programme.
+. *Replaying real bugs yields too few usable faults here* to compare
+  generators: at most two, and neither validated.
+
+== What it does not show
+
+It says nothing about whether footprint-directed routes beat random
+walks. E3 remains open.
+
+== Options for a second attempt
+
+. Hand-written faults that need two aspects, with single-aspect faults as
+  the negative control. Each must first turn a purpose-written test red,
+  so the positive control cannot fail silently again.
+. A generic mutation tool over the core, classified afterwards by which
+  aspects' state each mutant touches.
+. A system with more behavioural history than IDApTIK.

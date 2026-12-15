@@ -1,0 +1,93 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= The measure: what a zigzag suite may claim
+
+Status: design, first draft, 15/12/2026. Ruling D2 makes the measure over
+route space the definition of the method. Labels as in the assessment:
+`[CHECKED]`, `[RECALLED]`, `[CONJECTURE]`.
+
+== The claim a suite makes
+
+A suite is a finite sample of routes drawn by a named generator. It
+supports exactly one kind of statement:
+
+____
+Under generator _G_, the probability that a route violates a declared
+invariant is below _p_, with confidence _c_.
+____
+
+It never supports "the system is correct", and it says nothing about
+routes _G_ cannot produce.
+
+== The three numbers
+
+Each is a receipt field. None is a theorem of this repository.
+
+Residual risk::
+  After _N_ independent routes with no violation, the violating mass
+  under _G_ is at most `1 − (1 − c)^(1/N)`. At _c_ = 95% this is close to
+  3/_N_. `[RECALLED]` The bound needs the routes to be independent draws
+  from _G_.
+Discovery rate::
+  The chance that the next route sweeps a target no route has swept yet,
+  estimated as (targets swept exactly once) / _N_. `[RECALLED]`
+  Experiment E7 tests whether the estimate predicts well here.
+Coverage::
+  The targets the suite swept, out of the targets derived from declared
+  footprints. Stated as a list with its denominator, never as a bare
+  percentage.
+
+== A worked reading
+
+IDApTIK's suite is 64 seeded routes with no violation. `[CHECKED]` in E1.
+At 95% that supports a violating mass under its generator of at most
+`1 − 0.05^(1/64)`, which is about 4.6%. `[CHECKED]` arithmetic.
+
+That is the honest size of the claim: fewer than about one route in
+twenty-two fails, under that generator, for the invariants asserted. It
+is a much smaller claim than "complete intersection coverage" suggested.
+
+Two caveats weaken it further. The seeds are 0 to 63, fed to a fixed
+generator: they are pseudo-random, not independent draws, so the bound is
+indicative. And the invariants are global range checks, so "no violation"
+means only that no meter left its range.
+
+== What is proved, and what it is for
+
+[cols="1,3,3",options="header"]
+|===
+| Id | Statement | Role
+| ZZ-11 | A suite covers a target iff some run in it hits the target; concatenating suites gives the union of what they cover; order does not matter. `[CHECKED]`, `ZigzagMeasure.agda`. | Coverage is a monotone map from suites to sets of targets. This is the structure the numbers are stated over.
+| ZZ-7 | A step that breaks an aspect's invariant touches that aspect. `[CHECKED]`, `ZigzagFrame.agda`, with Rocq and Lean legs. | Says which targets can matter: a violation can only arise on a face containing the violated aspect.
+| ZZ-5 | Touched-only checking suffices. `[CHECKED]`. | Makes each route cheaper, so _N_ can be larger for the same budget.
+|===
+
+`ZigzagMeasure` is parametric in what a run "hits". The four coverage
+notions under decision D3 are four instances: a shared-footprint face, an
+ordered pair (`Then`), a _t_-way sequence, a mined footprint.
+
+== Not yet proved
+
+* *Diminishing returns.* The number of targets covered is submodular in
+  the suite: adding a route to a larger suite gains no more than adding it
+  to a smaller one. `[RECALLED]` as mathematics. It is what justifies
+  choosing routes greedily. Planned as ZZ-12; it needs finite counting,
+  which this repository does not have yet.
+* *Ordered-pair saturation* (ZZ-6), stated for any finite inventory.
+* *Grading.* A route's grade as the product of its steps in a resource
+  algebra, a suite's as the sum over routes (ZZ-9, stage S4).
+
+== What the generator must declare
+
+For the residual-risk number to mean anything, a receipt needs:
+
+. the generator's identity and version;
+. how seeds are chosen, and whether the draws are independent;
+. the route length bound, and how many routes ended early;
+. the bias: what the generator favours, so a reader knows which routes
+  are rare under it.
+
+A language model may be the generator (ruling D9). Then the measure is
+the model's own distribution, which cannot be written down. The
+residual-risk bound still holds for independent draws from it, but
+"under generator _G_" then names something no reader can inspect. That is
+a real cost and the receipt must say so. `[CONJECTURE]`

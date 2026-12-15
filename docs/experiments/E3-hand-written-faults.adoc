@@ -1,0 +1,147 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (second attempt): hand-written faults on IDApTIK
+
+Run: 15/12/2026. System: IDApTIK at `7f20c06`, the head of its draft pull
+request #342, which has the aspect-owned invariants. Scratch worktree;
+IDApTIK was not changed. Fault source chosen by the owner: hand-written.
+Probe: link:probes/idaptik_e3_faults_probe.rs[probe]. Status: `[CHECKED]`
+for every number; `[CONJECTURE]` where marked.
+
+This is a pilot: ten faults, not the thirty planned.
+
+== Result
+
+*E3's criterion is not met.* Dropping the aspect that causes nothing did
+not find more cross-aspect faults than a uniform random walk. On the one
+fault that needs two aspects, both generators scored zero.
+
+The pilot is too small to settle the question: it holds one cross-aspect
+fault. What it does settle is narrower and stated under "What this
+shows".
+
+== The faults
+
+Each is a one-line change to `crates/idaptik-core/src/scenario/sim/`.
+
+[cols="1,4",options="header"]
+|===
+| Id | Change
+| F1 | The bandwidth gate on an uplink is dropped.
+| F2 | A pause command always pauses, so a run cannot resume.
+| F3 | The guard on entering crisis is dropped.
+| F4 | An uplink charges twice its bandwidth cost.
+| F5 | An uplink never sets its cooldown.
+| F6 | Ending a run no longer sets the phase to Result.
+| F7 | Restore ignores the snapshot's paused flag.
+| F8 | Snapshot always records the run as not paused.
+| F9 | Alert grows over time where it should decay.
+| F10 | Bandwidth drains over time where it should regenerate.
+|===
+
+== Controls
+
+Baseline determinism:: The unmutated probe was run twice. The 523 output
+  lines were identical.
+Positive control:: Five scripts were written to reach the faults
+  directly. A fault counts as validated when at least one script differs
+  from the baseline.
+Classification:: Six single-aspect routes, each one aspect repeated 24
+  times. A fault is _cross-aspect_ when no single-aspect route detects it
+  and something else does.
+
+[cols="1,3,3,2",options="header"]
+|===
+| Fault | Control scripts that turned red | Single-aspect routes that detect it | Class
+| F1 | none | none | *Not validated.* Nothing detects it.
+| F2 | pause | Ui | single-aspect
+| F3 | none | Ai | single-aspect; control scripts missed it
+| F4 | none | Network | single-aspect; control scripts missed it
+| F5 | none | Network | single-aspect; control scripts missed it
+| F6 | end (invariant) | Ai (invariant) | single-aspect
+| F7 | pause, pause-and-restore (both invariant) | Ui (invariant) | single-aspect
+| F8 | pause-and-restore | none | *cross-aspect*
+| F9 | all four timed scripts | all six | single-aspect
+| F10 | all four timed scripts | all six | single-aspect
+|===
+
+Three faults (F3, F4, F5) failed the positive control as I had set it:
+my scripts were aimed at the wrong aspect. They are live, since
+single-aspect routes detect them, and they are kept below with that
+caveat. F1 is excluded.
+
+== Detections
+
+256 routes per generator, 24 steps each. `uniform6` draws from all six
+aspects. `causal5` drops Persistence, which E2 found causes nothing.
+"Invariant" counts routes where an aspect-owned invariant failed.
+"Diverged" counts routes whose event log or final state differs from the
+unmutated run, invariant failures included.
+
+[cols="1,2,2,2,2",options="header"]
+|===
+| Fault | uniform6 invariant | uniform6 diverged | causal5 invariant | causal5 diverged
+| F2 | 0 | 240 | 0 | 250
+| F3 | 0 | 230 | 0 | 243
+| F4 | 0 | 235 | 0 | 248
+| F5 | 0 | 237 | 0 | 248
+| F6 | 192 | 192 | 189 | 189
+| F7 | 240 | 240 | 250 | 250
+| F8 | 0 | *0* | 0 | *0*
+| F9 | 0 | 256 | 0 | 256
+| F10 | 0 | 256 | 0 | 256
+|===
+
+Every invariant failure named an owner: Persistence 493 times (F7), Ui
+383 times (F6).
+
+== Against the criteria
+
+[cols="2,4",options="header"]
+|===
+| Criterion | State
+| E3: the directed generator finds more cross-aspect faults | *Not met.* One cross-aspect fault; 0 of 256 for both generators.
+| E3−: no difference on single-aspect faults | *Roughly met.* `causal5` detects slightly more (243 to 250 against 230 to 240 on four faults), as expected from spending no steps on an aspect that does nothing. No interval was computed.
+|===
+
+== What this shows
+
+. *The one cross-aspect fault is invisible to every route.* F8 needs a
+  pause and a snapshot of the live run together. The harness's
+  Persistence step restores a throwaway copy, so no route, however
+  generated, can reach it. E2 predicted this: Persistence causes nothing.
+  The proposal "a Persistence step that acts on the live run" now has a
+  concrete missed fault behind it.
+. *Reach, not bias, is the limit here.* Eight of nine live faults are
+  found by 73% to 100% of routes under either generator. Changing how
+  routes are drawn barely moves that. What the route alphabet can do
+  matters more than how it is sampled. `[CONJECTURE]` beyond this system.
+. *The owned invariants are a weak oracle, and the new one earns its
+  place.* Invariants catch two of nine live faults; divergence from the
+  unmutated twin catches eight. One of the two, F7, is caught only by the
+  new Persistence round-trip invariant.
+. *Meters are clamped every tick.* F1, F4, F9 and F10 push bandwidth or
+  alert the wrong way, and no range invariant fires, because the
+  simulation clamps both meters before the harness looks. Range checks on
+  clamped values cannot fail.
+
+== Limits
+
+* Ten faults, one system, one scenario. One cross-aspect fault is not a
+  sample.
+* `causal5` is the weakest form of a footprint-directed generator: it
+  only drops an aspect. A generator that weights pairs by shared state was
+  not tried.
+* The faults are mine. I chose sites I could read, which favours simple,
+  loud faults.
+* Twin divergence needs an unmutated twin. It measures reach, and is not
+  an oracle a real harness has.
+* No confidence interval was computed for the small `causal5` advantage.
+
+== Next
+
+. Give the IDApTIK harness a Persistence step that snapshots and restores
+  the live run, then rerun F8.
+. Write faults aimed at pairs with large shared state (Network and
+  Security share ten fields), each with a control script that is checked
+  before use.
+. Replace range checks on clamped meters with invariants that can fail.

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
-= Statement correspondence: frame and ZZ-5
+= Statement correspondence: frame, ZZ-5 and ZZ-7
 
 The Agda file is the proof of record. The Rocq and Lean files re-prove the
 same two statements by hand. This table says how each name and each
@@ -19,6 +19,7 @@ it off under PROOF-POLICY §2.2.
 | H3 | `touched?` | `touched_dec` | `touched_dec`
 | Frame lemma | `frame` | `frame` | `frame`
 | ZZ-5 | `touched-suffices` | `touched_suffices` | `touched_suffices`
+| ZZ-7 | `violation-touches` | `violation_touches` | `violation_touches`
 |===
 
 == Known differences
@@ -40,5 +41,6 @@ Negation in H2::
 
 == What is not covered
 
-The legs cover `frame` and `touched-suffices` only. ZZ-1 to ZZ-4 have no
+The legs cover `frame`, `touched-suffices` and `violation-touches` only.
+`ZigzagCrossing`, `ZigzagMeasure` and ZZ-1 to ZZ-4 have no
 Rocq or Lean leg.
