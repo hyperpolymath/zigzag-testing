@@ -1,0 +1,64 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E1: does one route saturate the intersection metric?
+
+Run: 15/12/2026. System: IDApTIK at `012c8ab`,
+`crates/idaptik-core/tests/zigzag.rs`. Status: `[CHECKED]`.
+
+== Result: the metric fails
+
+The pass criterion was "a single route scores below the suite". It does
+not hold.
+
+[cols="3,2",options="header"]
+|===
+| Measurement | Value
+| Seeds, of 64, that alone score 15 of 15 intersections | 61
+| Score of the 11-step there-and-back plan under the same formula | 15 of 15
+| Routes, of 64, whose simulation ended before all 24 planned steps ran | 38
+| Existing tests in the harness | 7 passed, 0 failed
+|===
+
+== What the metric measures
+
+The harness counts 15 unordered pairs, not the 30 ordered pairs the paper
+describes. A pair counts as covered when both aspects appear anywhere in
+the route's _planned_ list of 24 steps:
+
+[source,rust]
+----
+if a < b && steps.contains(&a) && steps.contains(&b) {
+    pairs.push((a, b));
+}
+----
+
+Two consequences follow.
+
+. Any plan that names all six aspects scores 15 of 15. A random 24-step
+  plan almost always does.
+. The score is computed from the plan, not from what ran. In 38 of 64
+  routes the simulation ended early, so some counted steps never
+  executed.
+
+So the suite's "complete intersection coverage" says only that the
+generator emits every aspect label. It says nothing about interaction.
+
+== How it was run
+
+A probe test was appended to a scratch copy of the harness and run with
+`cargo test -p idaptik-core --test zigzag -- --nocapture`. IDApTIK itself
+was not changed. The probe reran each seed's route and counted the steps
+executed before `is_ended()`.
+
+== What follows
+
+* Decision D3 is settled on evidence for the label-pair definition: it
+  does not discriminate. Shared footprint is taken first, as ruled.
+* A correction to IDApTIK's metric (count only executed steps, and state
+  what the number means) belongs in a draft pull request there.
+* The receipt for the IDApTIK suite should not carry "complete
+  intersection coverage" without this caveat.
+
+== Limits
+
+One system, one seed set (0 to 63), one route length. The early-ending
+count depends on the scenario used by `Runner::standard()`.

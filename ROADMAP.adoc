@@ -1,0 +1,70 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= Zigzag testing: roadmap
+
+Source: the December 2026 assessment
+(link:docs/assessments/2026-12-zigzag-assessment.adoc[report]) and the
+owner's rulings of 15/12/2026 on its nine decisions.
+
+== Owner rulings
+
+[cols="1,5",options="header"]
+|===
+| Decision | Ruling
+| D1 Scope | Full programme, stages S0 to S6. One draft pull request per stage. Experiments run inside the stages and keep their fail criteria. A failing experiment is reported, never hidden.
+| D2 Formalism | Measure-first. The measure over route space and the residual-risk statements define the method. Footprints and the interaction complex are the structure the measure lives on. The sheaf view is the long-term generalisation; its first instance is K-CUT.
+| D3 Intersection | All four definitions, taken in turn and compared in the experiments: shared footprint first, then the repaired ordered pair, t-way sequence coverage, and mined footprints.
+| D4 Trope safety | Take the meaning from `hyperpolymath/trope-safety`. *Blocked:* on 15/12/2026 that repository is an uninitialised template with one commit and no trope-safety content. No meaning is taken or invented here until it has one.
+| D5 Claim kinds | Not ruled. Default applied: ZZ-2 retired; ZZ-1 and ZZ-4 kept as theorems; ZZ-3 referred to standards. The owner may overrule.
+| D6 Coinduction | A reviewed profile is a standards decision. The request is drafted in link:docs/proposals/coinduction-profile-request.adoc[docs/proposals]. Until approved, gradeable work stays under the canonical flags and coinductive work stays in a labelled lane.
+| D7 Libraries | Import both resource-algebra and echo-types. The Agda version alignment this needs is a cross-repository item (below).
+| D8 Systems | IDApTIK, Burble, Game-Server-Admin, and one small open-source system from outside the estate as a control.
+| D9 Language model | Untrusted route generator and inventory challenger. Soundness stays in the checker.
+|===
+
+== Stages
+
+[cols="1,4,2",options="header"]
+|===
+| Stage | Content | State
+| S0 | Hygiene: proof CI, Idris 2 port, corrected crossing relations, ZZ-2 retired, E0 and E1. | E0 passed. E1 run: the metric fails (link:docs/experiments/E1-saturation.adoc[result]). Machine receipt outstanding.
+| S1 | ZZ-5 (touched-suffices) with Rocq and Lean legs. Footprint declarations for the first system. E2, E2−, E4. | ZZ-5 proved and merged. Experiments not started.
+| S2 | The measure: route-space measure, residual risk and discovery rate as receipt fields. Face coverage, ordered-pair saturation (ZZ-6), violation locality (ZZ-7). E3, E3−, E7. | Not started.
+| S3 | Commutation of independent steps (ZZ-8). Routes up to reordering. | Not started.
+| S4 | Typed grading with resource-algebra (ZZ-9). Oracle blind spots as fibres (ZZ-10). E5, E6. | Not started. E6 waits on D4.
+| S5 | Distributed routes on Burble; K-CUT for aspect views. | Not started.
+| S6 | Sheaf formulation, if S5 shows a real gluing failure. | Not started.
+|===
+
+== Open items in this repository
+
+* *No chora deed.* A deed carries identifiers that are the owner's to
+  choose, so none is drafted here. Proposed text for its purpose clause:
+  "A method for testing cross-cutting concerns: seeded routes across
+  declared aspects, a measure over route space with stated residual risk,
+  and receipts from which a grade is derived elsewhere." Proposed
+  IS-NOT: "a proof of system correctness"; "a grade authority"; "an
+  executor: harnesses live in the system repositories"; "the normative
+  policy: standards decides".
+* *No machine receipt.* The shared standards generator is not wired in.
+* *Statement correspondence for ZZ-5 is proposed, not reviewed*
+  (`proof/CORRESPONDENCE.adoc`).
+* *The paper* (`docs/ZIGZAG-TESTING-PAPER.adoc`) still describes the
+  ordered-pair metric as sound and the Idris 2 port as unchecked.
+
+== Cross-repository items
+
+For the owner's list. None is acted on from here.
+
+* *Agda version alignment (D7).* resource-algebra checks under 2.6.3 and
+  2.6.4.3, echo-types under 2.7.0.1, nextgen-typing under 2.8.0. This
+  repository's CI uses 2.6.4.3. Importing both libraries needs one pin.
+  echo-types also depends on the standard library; this repository uses
+  none.
+* *trope-safety* is an uninitialised template (D4).
+* *IDApTIK.* Its intersection metric is computed from the planned route,
+  not from the steps that ran (E1). A fix belongs in a draft pull request
+  there.
+* *mathesis.* The ZZ pins should return without ZZ-2 and with the
+  canonical invocation in their text.
+* *standards.* The policy's ordered-pair coverage rule; the kind of ZZ-3;
+  the coinduction profile.

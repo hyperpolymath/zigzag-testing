@@ -861,6 +861,77 @@ When they return, they should come back changed:
 Until then, `ungraded` is the correct status and the registry already
 derives it.
 
+== 11. Addendum of 15/12/2026: what changed after the report
+
+This section records events after sections 1 to 10 were written. The
+earlier sections are left as they were.
+
+=== 11.1 Status
+
+* Section 10 is out of date. The first stage was started and merged the
+  same day: ZZ-5 with Rocq and Lean legs, the repaired Idris 2 port and a
+  proof gate. All four legs pass in CI on the pinned versions. `[CHECKED]`
+* The owner ruled on the decisions in §7. The rulings and the stage plan
+  are in link:../../ROADMAP.adoc[ROADMAP.adoc]. D2 was ruled
+  *measure-first*, which differs from the recommendation in §7; §3.2
+  (frame and nerve) is now the supporting structure and §3.6 (the
+  measure) defines the method.
+* E1 was run. The metric fails as §1.4 predicted, and more plainly: it is
+  computed from the planned route, not from the steps that ran. See
+  link:../experiments/E1-saturation.adoc[the result]. `[CHECKED]`
+
+=== 11.2 Trope safety: the named repository is empty
+
+The ruling on D4 is to take the meaning of trope safety from
+`hyperpolymath/trope-safety`. I read it at `8db42ba`. It is an
+uninitialised copy of the repository template: one commit, a README that
+still reads `{{PROJECT_NAME}}`, and the template's own deed. It holds no
+statement of trope safety. `[CHECKED]`
+
+So no meaning is taken, and none is invented. §3.7's proposal (check the
+receipt pipeline with trope-checker) stays a conjecture, and E6 waits.
+
+=== 11.3 Epistemic types, now read
+
+§9 was written without sight of `hyperpolymath/epistemic-types`. I read
+it at `6eabd05`. All of the following is `[CHECKED]` against its files.
+
+* The accessibility preorder is as §9.2 assumed: "`κ ≤κ κ'` reads: `κ'`
+  is at least as informed as `κ`", with monotone transport `increase`
+  along it (`Access.agda`).
+* Knowledge and belief are separate interfaces. `FactiveModality` has
+  `reflect : E κ A → A`; `BeliefModality` has "Intentionally no
+  `reflect`".
+* A warrant "records the type of evidence for a claim without assuming
+  the evidence is valid". `SoundWarrant` is a separate interface. The
+  README's summary: this "separates 'I have a receipt for A' from 'A is
+  true.'"
+* `ProofTransport.agda` grades what crosses a boundary by a `Status`:
+  `Data`, `Code`, `Claimed`, `Receipt`, `Proof`. "Proof transported
+  across a boundary becomes a receipt; a receiving proof requires a
+  successful sound check of the receiver's claim meaning."
+* A `CertificateCheck` pairs a checking function with a proof that
+  acceptance entails the claim. "Completeness is deliberately not
+  required."
+
+Three consequences for §9. `[CONJECTURE]`
+
+. *The fit rating stands.* epistemic-types is the home for the asymmetry
+  of knowers. Nothing in it needs zigzag.
+. *A zigzag receipt already has a type there.* It is evidence at status
+  `Receipt`. It becomes `Proof` for a reader only through a sound check
+  against the reader's own claim meaning. The paper's rule that a
+  repository may not grade itself is this rule, stated for one case.
+. *The vibe-coding gap in §8 has the same shape.* A machine's report that
+  its code is correct is `Claimed`. Tests it wrote and ran are at best a
+  `Receipt`. What the person lacks is a `CertificateCheck` they can run
+  without reading the code. Zigzag's contribution is to make that check
+  cheap to state: an inventory, a frame audit, a derived grade.
+
+What makes one party "the god" in these terms: holding a sound check for
+a claim the other can only hold as a receipt. That is relative to the
+claim, and it can run either way between a person and a machine.
+
 == Appendix. Evidence index
 
 Scratch files were kept outside the repository and are not artefacts of
@@ -885,5 +956,5 @@ Repositories read, at these commits: mathesis `c245934`, trope-checker
 were surveyed by delegated readers; I re-read the quotations used above
 against the files.
 
-Not read: `metadatastician/standards` (policy and PROOF-POLICY), IDApTIK,
+Not read at the time of sections 1 to 10: `metadatastician/standards`, IDApTIK,
 Burble, Game-Server-Admin.

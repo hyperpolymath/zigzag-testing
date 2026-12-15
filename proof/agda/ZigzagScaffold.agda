@@ -14,8 +14,8 @@
 -- indexed matching on / injectivity of the gradeA constructor (the
 -- previous proof drew UnsupportedIndexedMatch under Cubical).
 -- Re-checked 14/12/2026. See paper Appendix A.1.
--- The Idris 2 port (ZigzagScaffold.idr) is structurally identical but
--- UNCHECKED in this environment (no Idris 2 compiler available).
+-- The Idris 2 port (ZigzagScaffold.idr) type-checks under Idris 2 0.8.0
+-- in CI; it is the API shape, not a proof of record.
 module ZigzagScaffold where
 
 data ⊥ : Set where
@@ -107,6 +107,10 @@ module Model
   sound-start (done h)   = h
   sound-start (cons h _) = h
 
+  -- DEFECT (assessment 2026-12, proved in ZigzagCrossing.agda): this
+  -- relation is equivalent to "one event touches both aspects" and is
+  -- symmetric; it does not express the ordered crossing described next.
+  -- Kept unchanged for the record; use ZigzagCrossing.CoTouch / Then.
   -- Intersection exercised by a route: an ordered pair (a,b), a≠b in
   -- intent, such that some event on the route touches a and a later
   -- (or same) event touches b.  Coverage denominators are over the
@@ -136,10 +140,10 @@ module Model
       violates : Inv a broken → ⊥
   open NegControl public
 
-  control-sound : {a : Aspect} (c : NegControl a)
-                → (Inv a (broken c) → ⊥)   -- harness rejects it
-                → Inv a (broken c) → ⊥
-  control-sound c rejects = rejects
+  -- ZZ-2 (control-sound) is RETIRED: it was the identity function, its
+  -- hypothesis being its conclusion.  The real statement -- a control
+  -- is caught exactly when it lies outside every good fibre of the
+  -- oracle observation -- is planned as ZZ-10 (ROADMAP.adoc, stage S4).
 
 ----------------------------------------------------------------------
 -- 4. Receipts and derived grade (paper §6.2-6.3)
