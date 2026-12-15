@@ -1,0 +1,154 @@
+# SPDX-License-Identifier: MPL-2.0
+name: Proofs
+#
+# Four legs, one job each, all through scripts/check-proofs.sh:
+#   agda   the proofs of record, canonical invocation
+#          (--safe --without-K --cubical-compatible, with -W error);
+#   rocq   recheck leg, re-proved by hand, no axiom;
+#   lean   recheck leg under lake, Lean core only, no axiom;
+#   idris  the API files (engineering; off the Proof Witness Grade ladder).
+# Each job then runs the negative controls for its leg: a deliberately
+# broken copy of proof/ must fail the gate.
+#
+# Toolchain pins are copied from hyperpolymath/resource-algebra (Agda, Lean,
+# Rocq) and hyperpolymath/trope-checker (Idris 2).  As there, the Agda and
+# Lean jobs install the checker at run time in a base image pinned by digest,
+# which is not a prover image: a receipt names no image for those legs.
+#
+# This workflow does not write a proof receipt.  A machine receipt is
+# generated from run records by the shared standards generator; that step is
+# not wired here yet (see receipts/README.adoc).
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  agda:
+    name: Agda leg (canonical invocation)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: debian:trixie-slim@sha256:a29215f6a35e51e22adffa17f89e9d2ef06214e64a2bad10d765c46aea49f11f
+    steps:
+      - name: Install the pinned prover
+        run: |
+          apt-get update
+          apt-get install --no-install-recommends -y ca-certificates git agda-bin=2.6.4.3-1+b2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the checked Agda version
+        run: test "$(agda --version)" = 'Agda version 2.6.4.3'
+      - name: Agda leg
+        run: bash scripts/check-proofs.sh agda
+      - name: Negative controls
+        run: bash scripts/check-proofs-selftest.sh agda
+      - name: Run summary
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -eu
+          {
+            echo "## Agda leg"
+            echo ""
+            echo "- source commit: \`$SOURCE_SHA\`"
+            echo "- checker: \`$(agda --version)\`, \`agda-bin $(dpkg-query -W -f='${Version}' agda-bin)\`"
+            echo "- invocation: \`agda --safe --without-K --cubical-compatible -W error -i . M.agda\` for ZigzagScaffold, ZigzagFrame"
+            echo "- input SHA256 (proof/agda, sorted): \`$(find proof/agda -name '*.agda' | LC_ALL=C sort | xargs sha256sum | sha256sum | cut -d' ' -f1)\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  lean:
+    name: Lean recheck leg
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    container: ubuntu:24.04@sha256:73b999393d07f2bf65a40373778a44dc9a6d54ad7718d29247d8ff9413c4d6a8
+    env:
+      LEAN_VERSION: '4.35.0'
+      LEAN_SHA256: '7289597a44543246c9227b8cae501767e095ce17f6d448b95fc4a8dc97268f6d'
+      DEBIAN_FRONTEND: noninteractive
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Install the pinned Lean
+        run: |
+          set -euo pipefail
+          apt-get update
+          apt-get install --no-install-recommends -y ca-certificates curl git zstd
+          curl --proto '=https' --tlsv1.2 --fail --silent --show-error --location \
+            --output "$RUNNER_TEMP/lean.tar.zst" \
+            "https://github.com/leanprover/lean4/releases/download/v${LEAN_VERSION}/lean-${LEAN_VERSION}-linux.tar.zst"
+          echo "${LEAN_SHA256}  $RUNNER_TEMP/lean.tar.zst" | sha256sum --check --strict
+          mkdir -p /opt/lean
+          tar --zstd -xf "$RUNNER_TEMP/lean.tar.zst" -C /opt/lean
+          rm "$RUNNER_TEMP/lean.tar.zst"
+          echo "/opt/lean/lean-${LEAN_VERSION}-linux/bin" >> "$GITHUB_PATH"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Verify the checked Lean version
+        run: |
+          set -euo pipefail
+          test "$(cat proof/lean/lean-toolchain)" = "leanprover/lean4:v${LEAN_VERSION}"
+          lean --version | grep -F "version ${LEAN_VERSION},"
+      - name: Lean leg
+        run: bash scripts/check-proofs.sh lean
+      - name: Negative controls
+        run: bash scripts/check-proofs-selftest.sh lean
+
+  rocq:
+    name: Rocq recheck leg
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: rocq/rocq-prover:9.3.0@sha256:97a68f230e785726c3bab4ba17e1d416fdd630de4af4548eb49b08712f29af93
+      # The image's user cannot write the runner's workspace.
+      options: --user root
+    env:
+      OPAMROOT: /home/rocq/.opam
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Put the image's opam switch on PATH
+        run: |
+          set -euo pipefail
+          mapfile -t found < <(ls -d "$OPAMROOT"/*/bin/rocq 2>/dev/null)
+          [ "${#found[@]}" -eq 1 ] || { echo "::error::expected one rocq under $OPAMROOT, found ${#found[@]}"; exit 1; }
+          dirname "${found[0]}" >> "$GITHUB_PATH"
+      - name: Verify the checked Rocq version
+        run: rocq --version | grep -F "version 9.3.0"
+      - name: Rocq leg
+        run: bash scripts/check-proofs.sh rocq
+      - name: Negative controls
+        run: bash scripts/check-proofs-selftest.sh rocq
+
+  idris:
+    name: Idris 2 API files
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container:
+      image: ghcr.io/stefan-hoeck/idris2-pack@sha256:de9781906050dc44704ec6de0108c86f899ef17b2642932b79e00245d613b8ad
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Assert the pinned Idris 2 version
+        run: |
+          set -euo pipefail
+          ver="$(idris2 --version)"
+          case "$ver" in
+            *"0.8.0"*) ;;
+            *) echo "::error::expected Idris 2 0.8.0, got: ${ver}"; exit 1 ;;
+          esac
+      - name: Idris 2 leg
+        run: bash scripts/check-proofs.sh idris
+      - name: Negative controls
+        run: bash scripts/check-proofs-selftest.sh idris

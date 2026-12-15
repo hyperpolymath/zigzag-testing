@@ -1,0 +1,8 @@
+# SPDX-License-Identifier: MPL-2.0
+# The Lean recheck leg as a Lake package.  No dependencies, no Mathlib.
+name = "zigzagFrameLean"
+defaultTargets = ["ZigzagFrame"]
+
+[[lean_lib]]
+name = "ZigzagFrame"
+roots = ["ZigzagFrame"]
