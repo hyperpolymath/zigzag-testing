@@ -125,3 +125,131 @@ D8, the mirror:: Idris 2 builds with `--total`; fixtures hold by `Refl`;
   does not answer.
 * One system, one scenario, one difficulty.
 * The mirror between Idris 2 and Rust is kept by shared fixtures.
+
+'''
+
+== Results
+
+Added after the run. Everything above this line is as committed
+beforehand (`71a2d31`). IDApTIK `main` at `058d03b` plus the cooldown
+rule and the command rules (draft PR #357 there, `6fc3a24`, stacked on
+#356). Fault runs used a separate checkout with its own build directory,
+and every build was forced.
+
+No rule was changed after seeing results.
+
+=== Reach on unchanged code, counted before the fault runs were read
+
+[cols="2,1,1,1,1",options="header"]
+|===
+| Run | Resumes of a paused run | Force-crisis on a running, non-quiet run | Links quiet to crisis | Links crisis to result
+| 2401 sequences | 242 | 219 | 911 | 0
+| 64 routes | 207 | 125 | 62 | 40
+| Long run | 0 | 0 | 1 | 1
+|===
+
+No other kind of link occurred. 218 sequences snapshot a paused run.
+Every target is reached somewhere, so every criterion is evaluable. The
+long run ends on its own at clock 28.7 seconds.
+
+=== Criteria
+
+[cols="1,4,1",options="header"]
+|===
+| Criterion | Measured | Verdict
+| D1 | 0 failures on 64 routes, 2401 sequences and the long run to its end, unchanged code. Rerun identical. | Passes
+| D2 | F2: owner Ui on 241 sequences and 61 routes. Those are all the runs that differ from unchanged code. | Passes
+| D3 | F3: owner Ai on 196 sequences and 53 routes; again all the runs that differ. | Passes
+| D4 | F14: owner Ui on 1105 sequences, 61 routes. F15: owner Ai on 911 sequences, 62 routes and the long run. | Passes
+| D5 | F8: owner Ui on 218 sequences, exactly the 218 that snapshot a paused run; none unflagged, none extra. Was 76. | Passes
+| D6 | F6 on the long run: flagged, owner Ui, by the state invariant. | Passes; the conjecture held
+| D7 | F1, F4, F5, F7, F9 to F13: every count equals the sixth run's. F6 on routes: 40, owner Ui. | Passes
+| D8 | Idris 2 builds with `--total`; 18 fixtures by `Refl`; Rust agrees on all 18; a wrong fixture is rejected by Idris 2 and a wrong row by the Rust test. | Passes
+|===
+
+=== Detections
+
+"Invariant" names the owner and the kind of rule (`state`, `meter`, `cd`
+or `command`). "Differs" counts runs that differ from unchanged code,
+invariant failures included.
+
+[cols="1,3,1,3,1,2",options="header"]
+|===
+| Fault | Sequences: invariant (of 2401) | differs | Routes: invariant (of 64) | differs | Long run
+| F1 | 0 | 0 | 0 | 0 | same as unchanged
+| F2 | *241 Ui, command* (was 0) | 241 | *61 Ui, command* (was 0) | 61 | same as unchanged
+| F3 | *196 Ai, command* (was 0) | 196 | *53 Ai, command* (was 0) | 53 | same as unchanged
+| F4 | 196 Network, meter | 196 | 60 Network, meter | 60 | Network, meter
+| F5 | 196 Network, cd | 196 | 60 Network, cd | 60 | Network, cd
+| F6 | 0 | 0 | 40 Ui, state | 40 | *Ui, state* (was unflagged)
+| F7 | 1105 Persistence, state | 1105 | 61 Persistence, state | 61 | same as unchanged
+| F8 | *218 Ui, command* (was 76) | 218 | 0 | 0 | same as unchanged
+| F9 | 1614 Security, meter | 2141 | 64 Security, meter | 64 | Security, meter
+| F10 | 1692 Network, meter | 2141 | 64 Network, meter | 64 | Network, meter
+| F11 | 22 Network, cd | 22 | 56 Network, cd | 56 | Network, cd
+| F12 | 91 Network, cd | 196 | 60 Network, cd | 60 | Network, cd
+| F13 | 196 Network, cd | 196 | 60 Network, cd | 60 | Network, cd
+| F14 | 1105 Ui, command | 1105 | 61 Ui, command | 61 | same as unchanged
+| F15 | 911 Ai, command | 911 | 62 Ai, command | 62 | Ai, command
+|===
+
+Every one of the nine original live faults (F2 to F10) is now flagged by
+an owned invariant on the routes or the sequences. At the second run it
+was two of nine. F1 is flagged only by its directed test, from the fifth
+run.
+
+Where invariant and differs are equal, every run the fault changed is
+flagged with its owner. That holds for all but F9, F10 and F12 on the
+sequences.
+
+=== Predictions against results
+
+* D1: both rules pass. My worry that finishing might be reached twice
+  did not arise in these runs; I still have not traced it.
+* F2 flagged on every sequence with a resume after a pause: consistent
+  with the counts (241 flagged, 241 differ), not checked one by one.
+* F3 flagged wherever a second force-crisis lands on a running, non-quiet
+  run: 196 flagged against 219 such ticks counted on unchanged code. The
+  two are different units (sequences, ticks), so this is consistent but
+  not a check.
+* F7 keeps its owner, Persistence: correct.
+* All nine original live faults flagged somewhere: correct.
+
+== What this shows
+
+. *The oracle gap found at the second run is closed for these faults.*
+  There, owned invariants caught two of nine live faults and difference
+  from an unmutated twin caught eight. Now invariants flag all nine, and
+  name an owner each time. An unmutated twin is something a real harness
+  does not have; an owned invariant is.
+. *Three kinds of rule did the work.* Bounds on how a clamped meter may
+  move; an exact rule for a countdown; and exact rules tying a command or
+  event to a state change. `[CONJECTURE]` that these three kinds are what
+  another system would need.
+. *An exact rule flags everything the fault changes.* For F2, F3, F8,
+  F14 and F15 the flagged count equals the differing count.
+. *The conjecture about F6 held:* the long run missed it only because it
+  did not run the state invariants.
+
+== Limits
+
+* *The rules were written against these faults.* F2 to F10 were written
+  before any of the rules, but each rule was then designed with a
+  missed fault in view. Nine of nine on faults the rules were shaped by
+  says the oracle _can_ be made adequate for known fault kinds. It says
+  nothing about faults nobody thought of. The honest next test is a
+  fresh set of faults written by someone who has not read the rules.
+* The command rules restate the implementation. They would pass a
+  design that is wrong in the same way the code is.
+* All from one system, one scenario, one difficulty, and one author of
+  both faults and rules.
+* D7 compares with the sixth run on the same IDApTIK commit.
+* `ROADMAP.adoc` is not edited here; PR 16, still open, edits the same
+  row.
+
+== Next
+
+. A blind fault set: faults written without sight of the rules, by the
+  owner, a co-maintainer or a separate session given only the source.
+  This is the experiment the limits above call for.
+. The same three kinds of rule on a second system.
