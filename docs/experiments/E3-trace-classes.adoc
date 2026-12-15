@@ -1,0 +1,88 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (fourth run): tick-sized actions and trace classes
+
+Status of this file: the design, criteria and predictions below were
+written and committed *before* the harness was built or anything was run.
+Results are added underneath in a later commit.
+
+== Design
+
+Actions:: Seven tick-sized actions, one per line. Each of the first six
+  issues one command and advances one tick. `snap` replaces the live run
+  with its own restored snapshot and advances no tick.
++
+[cols="1,2,3",options="header"]
+|===
+| Action | Aspect | What it does
+| `pause` | Ui | Pause on
+| `resume` | Ui | Pause off
+| `snap` | Persistence | Snapshot the live run and restore it
+| `camera` | Security | Camera uplink
+| `pivot` | Network | Pivot to the bridge
+| `move` | Sim | Hold right
+| `crisis` | Ai | Force crisis
+|===
+Exploration:: Every sequence of exactly four actions: 7^4^ = 2401 raw
+  sequences. Bounded and exhaustive, not sampled.
+Checks after every action:: The aspect-owned invariants, plus one new
+  one owned by Ui: while the harness has paused the run and not resumed
+  it, the clock must not move.
+Detection:: Reported apart, as before: an invariant failure, or a
+  difference in event log, final state or paused flag from the same
+  sequence on the unfaulted build.
+
+== Two footprint declarations
+
+Trace classes depend on which pairs of actions are declared independent.
+Two declarations are compared.
+
+Read-and-write (`RW`):: An action's footprint is everything it may read
+  or write. Every ticking action reads and writes the clock, and `snap`
+  reads the whole state. So *every pair is dependent*, there is one
+  sequence per class, and the reduction saves nothing. This is the
+  declaration `ZigzagTrace` requires.
+Write-only (`W`):: An action's footprint is what E2 measured it to
+  change. `snap` changed nothing, so it is declared independent of every
+  action. The six ticking actions share state with each other and stay
+  pairwise dependent. A class is then fixed by the sequence of ticking
+  actions and the number of `snap` actions. Two ways of choosing the one
+  sequence explored per class are run: all `snap` first, and all `snap`
+  last.
+
+`W` breaks the theory's `reads-inside` hypothesis on purpose: it is the
+declaration a team gets by mining writes from a healthy system.
+
+== Fixed before the run
+
+Same ten faults as the second and third runs.
+
+[cols="1,4",options="header"]
+|===
+| Id | Criterion
+| T1 | *Positive control.* The existing purpose-written test for fault F8 passes unfaulted and fails faulted (as in the third run).
+| T2 | *Negative control.* On the unfaulted build, 0 invariant failures over all 2401 sequences.
+| T3 | *Reach, raw.* F8 is detected in at least 1 of 2401 sequences. The count is reported.
+| T4 | *Soundness of `W`.* F8's count is reported as _n_ of the classes explored, for each of the two choices. If a choice explores a class that contains a detecting sequence and yet detects nothing, the reduction is unsound for that choice, and that is the result.
+| T5 | *Footprint accuracy.* On the unfaulted build, for every pair `W` declares independent and every state reached at depth up to three, both orders are run and compared. Pairs that fail to commute are under-declared. The same is run on the F8 build.
+| T6 | *Cost.* Sequences explored under `RW`, and under `W`, against 2401.
+|===
+
+== Predictions, stated in advance
+
+. T3 passes. Sequences with `pause`, then `snap`, then a ticking action
+  before any `resume` should detect F8, by the new Ui invariant.
+. Under `W` with all `snap` first, F8 is detected in *0* classes: no
+  explored sequence takes a snapshot while paused. The reduction is
+  unsound there, because `snap` does depend on `pause` once the fault is
+  present.
+. Under `W` with all `snap` last, F8 is detected in some classes, and
+  only through the paused flag in the final comparison, since no tick
+  follows the snapshot.
+. T5 finds 0 failures to commute on the unfaulted build and more than 0
+  on the F8 build.
+. `RW` explores all 2401 and is sound.
+
+== Limits known in advance
+
+One cross-aspect fault. The faults are mine. Depth four only. One
+scenario. Footprints are over top-level state fields.
