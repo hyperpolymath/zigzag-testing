@@ -1,0 +1,120 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (fifth run): invariants on clamped meters that can fail
+
+Status of this file: the design, criteria and predictions below were
+written and committed *before* the invariants were implemented or
+anything was run. Results are added underneath in a later commit.
+
+== Why
+
+The second run found that range checks on `alert` and `bandwidth` cannot
+fail: the simulation clamps both to 0..100 every tick, before the harness
+looks. Four hand-written faults (F1, F4, F9, F10) push a meter the wrong
+way and no owned invariant fires.
+
+A clamped value has no useful invariant on one state. It has one on a
+_pair_ of states: how far, and in which direction, one tick may move it.
+`[CONJECTURE]` This is the frame condition of `ZigzagFrame` applied to a
+tick: a tick with no cause for a meter to move against its resting
+direction must not move it that way.
+
+== The invariants
+
+Each reads the meters before and after one tick, the events that tick
+emitted, and three facts the harness tracks from the event log and the
+state: whether the clock moved, whether a camera feed is open, whether an
+alarm is sounding. `regenCap` is the most bandwidth one tick can restore
+(the preset's regeneration at full support). `decayCap` is the most alert
+one tick can shed (the quiet-phase decay).
+
+A tick is classified first:
+
+Frozen:: The clock did not move.
+Quiet:: The clock moved, the tick emitted no event, no feed is open and
+  no alarm is sounding.
+Uplink:: The clock moved, the tick emitted exactly one accepted uplink
+  action and no other bandwidth-spending event, and no feed is open.
+Unclassified:: Anything else. No meter-movement invariant is applied.
+
+[cols="1,1,4",options="header"]
+|===
+| Owner | Tick class | Must hold
+| Network | Frozen | Bandwidth is unchanged.
+| Network | Quiet | Bandwidth does not fall, and rises by at most `regenCap`.
+| Network | Uplink | Bandwidth before the tick was at least the action's cost. The fall is at most the cost and at least the cost less `regenCap`.
+| Security | Frozen | Alert is unchanged.
+| Security | Quiet | Alert does not rise, and falls by at most `decayCap`.
+| Security | every tick | The recorded maximum alert does not fall and is at least the current alert.
+|===
+
+Comparisons allow 10^-9^ for floating-point rounding. The invariants are
+stated in Idris 2 beside the existing owned invariants, with fixtures;
+the Rust harness mirrors them and carries the same fixtures.
+
+The Quiet class is deliberately narrow. It depends on a claim read from
+the source, not measured: every cause of alert rising or bandwidth
+falling either emits an event in the same tick, or is an open feed, or is
+a sounding alarm. M1 below tests that claim.
+
+== Where they run
+
+* After every tick of the existing whole-step routes (64 seeds, 24 steps
+  of 30 ticks).
+* After every action of the 2401 depth-4 sequences of the fourth run.
+* A probe, not added to IDApTIK, counts ticks per class, so that the
+  share of ticks the invariants say anything about is reported.
+
+== Faults
+
+The ten faults of the second run, unchanged, applied by the same edits.
+
+== Criteria, fixed in advance
+
+M1, no false alarm:: On the unfaulted build no meter invariant fails, on
+  the 64 seeded routes and on all 2401 sequences. *Fail:* any failure.
+  A failure is reported with its count before any change to a tick
+  class, and any such change is labelled as made after seeing results.
+M2, the decay and regeneration faults:: F9 is flagged with owner
+  Security and F10 with owner Network, each on at least one sequence and
+  at least one route. *Fail:* either is flagged on none.
+M3, the double charge:: F4 is flagged with owner Network on every
+  depth-4 sequence in which a camera uplink is accepted on the unfaulted
+  build. *Fail:* any such sequence unflagged.
+M4, the dropped gate:: A control script, written before the run, spends
+  bandwidth until it is below the camera cost and then asks for a camera
+  uplink. If the script reaches that state on the unfaulted build, F1
+  must be flagged with owner Network on it. *Fail:* reached and
+  unflagged. If the script cannot reach that state, M4 is _not
+  evaluable_ and is reported so.
+M5, nothing else moves:: For F2, F3, F5, F6, F7, F8 the count of
+  sequences flagged by an invariant is the same as in the fourth run
+  (F2 0, F3 0, F5 0, F6 0, F7 1105, F8 76). *Fail:* any count differs,
+  in either direction; a difference is then explained or left open.
+M6, the mirror:: The Idris 2 package builds with `--total`, its fixtures
+  hold by `Refl`, and the Rust mirror agrees on every fixture. A
+  deliberately wrong fixture is rejected by both.
+
+== Predictions
+
+* M1 passes on the sequences. On the long routes it may fail: camera
+  detection adds alert in a tick whose only event I could find is
+  emitted in the same branch, and I have not traced every path.
+* F9 and F10 are flagged on every sequence that has at least one Quiet
+  tick, and on every route.
+* F4 is flagged wherever M3 looks.
+* F1 is not flagged on any depth-4 sequence or seeded route, as before:
+  nothing drives bandwidth below a cost.
+* F5 stays unflagged. The cooldown is a clamped timer of the same kind,
+  and is left out of this run on purpose.
+* Invariants then catch 4 of the 9 live faults (F6, F7, F9, F10) on the
+  whole-step routes, against 2 before, and F4 as well on the sequences.
+
+== Limits known in advance
+
+* The same ten faults, written by me. F4, F9 and F10 are the faults
+  these invariants were designed against, so M2 and M3 show the
+  invariants can fail, not that they find faults nobody anticipated.
+* One system, one scenario, one difficulty preset.
+* Unclassified ticks are unchecked. Their share is reported.
+* The mirror between Idris 2 and Rust is kept by shared fixtures, not by
+  proof.
