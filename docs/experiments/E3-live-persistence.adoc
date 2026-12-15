@@ -50,8 +50,10 @@ One cross-aspect fault. The faults are mine. One system, one scenario.
 
 == Results
 
-Added after the rerun, 15/12/2026. System: IDApTIK at `125ea22`, the head
-of its draft pull request #342 with the live Persistence step. Scratch
+Added after the rerun, 15/12/2026. System: IDApTIK at `125ea22`: the tree
+merged as its pull request #342, plus one further commit that makes the
+Persistence step live. That commit was pushed after #342 merged, so it is
+not in IDApTIK's `main`; it is offered there as draft pull request #344. Scratch
 worktree. Status: `[CHECKED]` for every number.
 
 [cols="1,2,5",options="header"]

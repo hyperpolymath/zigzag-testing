@@ -1,0 +1,267 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (fifth run): invariants on clamped meters that can fail
+
+Status of this file: the design, criteria and predictions below were
+written and committed *before* the invariants were implemented or
+anything was run. Results are added underneath in a later commit.
+
+== Why
+
+The second run found that range checks on `alert` and `bandwidth` cannot
+fail: the simulation clamps both to 0..100 every tick, before the harness
+looks. Four hand-written faults (F1, F4, F9, F10) push a meter the wrong
+way and no owned invariant fires.
+
+A clamped value has no useful invariant on one state. It has one on a
+_pair_ of states: how far, and in which direction, one tick may move it.
+`[CONJECTURE]` This is the frame condition of `ZigzagFrame` applied to a
+tick: a tick with no cause for a meter to move against its resting
+direction must not move it that way.
+
+== The invariants
+
+Each reads the meters before and after one tick, the events that tick
+emitted, and three facts the harness tracks from the event log and the
+state: whether the clock moved, whether a camera feed is open, whether an
+alarm is sounding. `regenCap` is the most bandwidth one tick can restore
+(the preset's regeneration at full support). `decayCap` is the most alert
+one tick can shed (the quiet-phase decay).
+
+A tick is classified first:
+
+Frozen:: The clock did not move.
+Quiet:: The clock moved, the tick emitted no event, no feed is open and
+  no alarm is sounding.
+Uplink:: The clock moved, the tick emitted exactly one accepted uplink
+  action and no other bandwidth-spending event, and no feed is open.
+Unclassified:: Anything else. No meter-movement invariant is applied.
+
+[cols="1,1,4",options="header"]
+|===
+| Owner | Tick class | Must hold
+| Network | Frozen | Bandwidth is unchanged.
+| Network | Quiet | Bandwidth does not fall, and rises by at most `regenCap`.
+| Network | Uplink | Bandwidth before the tick was at least the action's cost. The fall is at most the cost and at least the cost less `regenCap`.
+| Security | Frozen | Alert is unchanged.
+| Security | Quiet | Alert does not rise, and falls by at most `decayCap`.
+| Security | every tick | The recorded maximum alert does not fall and is at least the current alert.
+|===
+
+Comparisons allow 10^-9^ for floating-point rounding. The invariants are
+stated in Idris 2 beside the existing owned invariants, with fixtures;
+the Rust harness mirrors them and carries the same fixtures.
+
+The Quiet class is deliberately narrow. It depends on a claim read from
+the source, not measured: every cause of alert rising or bandwidth
+falling either emits an event in the same tick, or is an open feed, or is
+a sounding alarm. M1 below tests that claim.
+
+== Where they run
+
+* After every tick of the existing whole-step routes (64 seeds, 24 steps
+  of 30 ticks).
+* After every action of the 2401 depth-4 sequences of the fourth run.
+* A probe, not added to IDApTIK, counts ticks per class, so that the
+  share of ticks the invariants say anything about is reported.
+
+== Faults
+
+The ten faults of the second run, unchanged, applied by the same edits.
+
+== Criteria, fixed in advance
+
+M1, no false alarm:: On the unfaulted build no meter invariant fails, on
+  the 64 seeded routes and on all 2401 sequences. *Fail:* any failure.
+  A failure is reported with its count before any change to a tick
+  class, and any such change is labelled as made after seeing results.
+M2, the decay and regeneration faults:: F9 is flagged with owner
+  Security and F10 with owner Network, each on at least one sequence and
+  at least one route. *Fail:* either is flagged on none.
+M3, the double charge:: F4 is flagged with owner Network on every
+  depth-4 sequence in which a camera uplink is accepted on the unfaulted
+  build. *Fail:* any such sequence unflagged.
+M4, the dropped gate:: A control script, written before the run, spends
+  bandwidth until it is below the camera cost and then asks for a camera
+  uplink. If the script reaches that state on the unfaulted build, F1
+  must be flagged with owner Network on it. *Fail:* reached and
+  unflagged. If the script cannot reach that state, M4 is _not
+  evaluable_ and is reported so.
+M5, nothing else moves:: For F2, F3, F5, F6, F7, F8 the count of
+  sequences flagged by an invariant is the same as in the fourth run
+  (F2 0, F3 0, F5 0, F6 0, F7 1105, F8 76). *Fail:* any count differs,
+  in either direction; a difference is then explained or left open.
+M6, the mirror:: The Idris 2 package builds with `--total`, its fixtures
+  hold by `Refl`, and the Rust mirror agrees on every fixture. A
+  deliberately wrong fixture is rejected by both.
+
+== Predictions
+
+* M1 passes on the sequences. On the long routes it may fail: camera
+  detection adds alert in a tick whose only event I could find is
+  emitted in the same branch, and I have not traced every path.
+* F9 and F10 are flagged on every sequence that has at least one Quiet
+  tick, and on every route.
+* F4 is flagged wherever M3 looks.
+* F1 is not flagged on any depth-4 sequence or seeded route, as before:
+  nothing drives bandwidth below a cost.
+* F5 stays unflagged. The cooldown is a clamped timer of the same kind,
+  and is left out of this run on purpose.
+* Invariants then catch 4 of the 9 live faults (F6, F7, F9, F10) on the
+  whole-step routes, against 2 before, and F4 as well on the sequences.
+
+== Limits known in advance
+
+* The same ten faults, written by me. F4, F9 and F10 are the faults
+  these invariants were designed against, so M2 and M3 show the
+  invariants can fail, not that they find faults nobody anticipated.
+* One system, one scenario, one difficulty preset.
+* Unclassified ticks are unchecked. Their share is reported.
+* The mirror between Idris 2 and Rust is kept by shared fixtures, not by
+  proof.
+
+'''
+
+== Results
+
+Added after the run. Everything above this line is as committed
+beforehand (`be33233`). IDApTIK at `343f3fe` (draft PR #347 there), the
+harness of the fourth run plus the meter invariants. Each build was
+forced to recompile the core crate; see "A hazard in the method" below.
+
+=== Two things went wrong before any fault was applied
+
+. *A pre-registered rule is false on unchanged code.* "The recorded
+  maximum alert is at least the current alert" failed in my M4 control
+  script at tick 1558. The crisis timer fired and lifted alert from 0 to
+  8; the maximum still read 0. IDApTIK takes the maximum early in the
+  tick, before that rise, and catches up one tick later, after one tick
+  of decay. The 64 routes and 2401 sequences never reach it: none runs
+  long enough for the timer.
+. *The M4 control script cannot spend bandwidth.* After 3000 ticks of
+  door, vacuum and lights uplinks, bandwidth stood at 99.63. Without a
+  pivot the uplinks have no route and are not charged.
+
+*Changes made after seeing results*, as the criteria require them to be
+labelled:
+
+* The rule became: the recorded maximum does not fall, and trails the
+  alert as it stood before the tick by at most `decayCap`.
+* A second gate control (set bandwidth to 5 through the snapshot seam,
+  then a camera uplink) also failed to reach the gate, for the same
+  reason. A third pivots first. Only the third reaches it.
+
+All counts below are with the changed rule. The digests of the unfaulted
+routes and sequences are the same under both forms of the rule.
+
+=== Criteria
+
+[cols="1,3,1",options="header"]
+|===
+| Criterion | Measured | Verdict
+| M1 | 0 failures on 64 routes and 2401 sequences, unfaulted, under the rule as pre-registered and as changed. Rerun identical. One failure outside that scope, in the control script, described above. | *Passes on its stated scope. The rule set as pre-registered was nonetheless wrong.*
+| M2 | F9: owner Security on 1614 of 2401 sequences and 64 of 64 routes. F10: owner Network on 1692 of 2401 and 64 of 64. | Passes
+| M3 | F4: owner Network on 196 sequences. An uplink is accepted on 196 sequences of the unfaulted build, and all 196 flagged ones have a pivot before the camera uplink. | Passes
+| M4 | Not evaluable as written. With the third control, made afterwards: unfaulted, the uplink is denied and no rule fails; under F1 the rule fails with owner Network. | *Not evaluable as pre-registered.* Post-hoc control passes.
+| M5 | F2 0, F3 0, F5 0, F6 0, F7 1105, F8 76 sequences flagged: all as in the fourth run. | Passes
+| M6 | Idris 2 package builds with `--total`; 16 transition and 7 classification fixtures hold by `Refl`; the Rust mirror agrees on all 23; a wrong owner is rejected by Idris 2. I did not run a wrong fixture through the Rust side. | Passes, Rust-side rejection unchecked
+|===
+
+=== Detections
+
+"Invariant" counts runs where any owned invariant failed, old or new,
+with the owner named. "Differs" counts runs whose log or final state
+differs from the unfaulted build, invariant failures included.
+
+[cols="1,3,1,3,1",options="header"]
+|===
+| Fault | Sequences: invariant (of 2401) | differs | Routes: invariant (of 64) | differs
+| F1 | 0 | 0 | 0 | 0
+| F2 | 0 | 241 | 0 | 61
+| F3 | 0 | 196 | 0 | 53
+| F4 | *196 Network* (was 0) | 196 | *60 Network* (was 0) | 60
+| F5 | 0 | 196 | 0 | 56
+| F6 | 0 | 0 | 40 Ui | 40
+| F7 | 1105 Persistence | 1105 | 61 Persistence | 61
+| F8 | 76 Ui | 218 | 0 | 0
+| F9 | *1614 Security* (was 0) | 2141 | *64 Security* (was 0) | 64
+| F10 | *1692 Network* (was 0) | 2141 | *64 Network* (was 0) | 64
+|===
+
+On the 64 routes the invariants now flag F4, F6, F7, F9 and F10: five of
+the nine live faults, against two before. F1 is reached only by the
+directed test. F2, F3 and F5 are still seen only as a difference from the
+unfaulted build. F8 is flagged only on the tick-sized sequences.
+
+=== How much the invariants look at
+
+[cols="2,1,1,1,1,1",options="header"]
+|===
+| Run (unfaulted) | Frozen | Quiet | Uplink | Unclassified | Total
+| 2401 sequences | 3712 | 2655 | 196 | 3041 | 9604
+| 64 routes | 619 | 35135 | 165 | 983 | 36902
+|===
+
+On the routes 983 ticks carry no movement check. On the short sequences
+3041 of 9604 do, because most actions emit an event on their own tick.
+
+=== Predictions against results
+
+* M1 on the long routes: I predicted a possible failure from camera
+  detection. None occurred. The failure that did occur, the lagging
+  maximum, I had not predicted.
+* F9 and F10 flagged on every route: correct. "On every sequence with a
+  quiet tick": not checked sequence by sequence. 527 (F9) and 449 (F10)
+  sequences differ from the unfaulted build and are not flagged.
+* F4 flagged wherever M3 looks: correct.
+* F1 not flagged on any sequence or route: correct.
+* F5 unflagged: correct.
+* "4 of 9 on routes (F6, F7, F9, F10), and F4 on the sequences": wrong
+  in my favour. F4 is flagged on 60 routes too.
+
+== What this shows
+
+. *A clamped meter has a usable invariant on pairs of states.* Three
+  faults that no owned invariant could see are now named with their
+  owner. `[CONJECTURE]` beyond these meters and this system.
+. *The invariant found a discrepancy in unchanged code that I had not
+  set out to find:* the recorded maximum alert under-reports a peak by up
+  to one tick of decay when the rise comes late in a tick. It is small
+  (0.0075). Whether it matters to scoring is IDApTIK's question; it is
+  described in PR #347 and nothing in the simulation was changed.
+. *A rule read off the source was wrong.* I wrote "maximum at least
+  current" from the code and it did not hold. The routes and sequences
+  would not have shown that; a long idle run did. An invariant needs its
+  own reach test on healthy code, as a fault needs a positive control.
+. *Two of three positive controls I wrote missed their target*, for the
+  second experiment running. The lesson from the second run stands:
+  check a control reaches its target before relying on it.
+
+== A hazard in the method
+
+The first run of the new harness on unchanged source failed with
+bandwidth falling on quiet ticks. The source was clean. Two checkouts of
+IDApTIK shared one cargo build directory, and cargo reused the core
+library last built from the scratch checkout, which was the F10 mutant.
+Forcing a rebuild gave 15 of 15 passing.
+
+Every build in this run was forced. For the earlier runs I *believe*
+the results stand: each ran in one checkout, each fault was applied by
+editing a source file, which makes cargo rebuild, and each baseline was
+run twice with identical output. That is an argument, not a check. The
+earlier runs were not repeated.
+
+== Limits
+
+* The pre-registered limits above all hold.
+* M2 and M3 concern faults the rules were designed against.
+* The changed rule was fitted to observed behaviour. It describes what
+  IDApTIK does, which is not the same as what it should do.
+* The tick-class counts come from one scenario at one difficulty.
+
+== Next
+
+. Cooldowns: clamped timers of the same kind, and the reason F5 is
+  still unflagged.
+. A reach test for each invariant on long healthy runs, as a standing
+  part of the method.
+. One build directory per checkout in every later experiment.

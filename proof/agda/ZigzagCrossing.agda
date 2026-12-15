@@ -156,3 +156,28 @@ module Separation where
 
   no-cotouch : CoTouch a-then-b a b → ⊥
   no-cotouch p = no-cotouchF (cotouch→F p)
+
+  -- Ordered-pair coverage can be complete with no co-touch at all.  The
+  -- route a, b, a crosses a-then-b and b-then-a, so both ordered pairs
+  -- count as covered, yet no event touches both aspects.  A fault that
+  -- needs one event to touch both (or two dependent actions at once) is
+  -- outside what ordered-pair coverage measures.
+  a-b-a : Route tt tt
+  a-b-a = cons {s = tt} {s' = tt} {s'' = tt} {e = a} tt
+            (cons {s = tt} {s' = tt} {s'' = tt} {e = b} tt
+              (cons {s = tt} {s' = tt} {s'' = tt} {e = a} tt (done {tt})))
+
+  a-then-b′ : Then a-b-a a b
+  a-then-b′ = here refl (there (here refl))
+
+  b-then-a′ : Then a-b-a b a
+  b-then-a′ = there (here refl (there (here refl)))
+
+  then-both-ways-no-cotouchF : CoTouchF a-b-a a b → ⊥
+  then-both-ways-no-cotouchF (inl (_ , q))             = a≢b q
+  then-both-ways-no-cotouchF (inr (inl (p , _)))       = b≢a p
+  then-both-ways-no-cotouchF (inr (inr (inl (_ , q)))) = a≢b q
+  then-both-ways-no-cotouchF (inr (inr (inr ())))
+
+  then-both-ways-no-cotouch : CoTouch a-b-a a b → ⊥
+  then-both-ways-no-cotouch p = then-both-ways-no-cotouchF (cotouch→F p)

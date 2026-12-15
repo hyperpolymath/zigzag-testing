@@ -1,0 +1,84 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= Independence, traces and what coverage should count
+
+Status: design and theory for stage S3, 15/12/2026, following the owner's
+ruling that E3's next step is footprint-driven interleaving. Each
+statement is marked `[PROVEN]` (machine-checked in `proof/agda`, Agda
+only, no Rocq or Lean leg, no receipt, so `ungraded`) or `[CONJECTURE]`.
+
+== Definitions
+
+Action:: A deterministic function on the state, with one declared
+  footprint: the locations it may read or write.
+Independent:: Two actions whose footprints are disjoint, `Indep`.
+  _Dependent_ is the complement.
+Trace-equivalent:: Two action lists that differ by swapping adjacent
+  independent actions, `_≈T_`. A _trace class_ is an equivalence class.
+Strongly independent:: Independent, and no aspect's footprint is met by
+  both actions, `IndepS`.
+
+Two hypotheses tie an action to its footprint. It changes nothing
+outside it (`writes-inside`), and what it does inside depends only on
+what is inside (`reads-inside`). They are parameters of every result
+below.
+
+== Results
+
+[cols="1,4,2",options="header"]
+|===
+| Id | Statement | Status
+| ZZ-8 | Independent actions commute: either order gives the same state. | `[PROVEN]` `ZigzagTrace.commute`
+| ZZ-13 | Trace-equivalent action lists reach the same state. | `[PROVEN]` `run-≈T`
+| ZZ-14 | So an invariant's verdict at the _end_ of a run is the same across a trace class. | `[PROVEN]` `end-verdict`
+| ZZ-15 | Per-step verdicts are _not_ the same across a trace class. Two independent actions, one invariant that reads both footprints: one order keeps the invariant at every step, the other breaks it in the middle. | `[PROVEN]` `PerStepCounterexample`
+| ZZ-16 | Under strong independence, per-step verdicts are the same across a trace class. | `[PROVEN]` `along-≈S`
+| — | Ordered-pair coverage can be complete with no co-touch: the route a, b, a crosses a-then-b and b-then-a, and no event touches both. | `[PROVEN]` `ZigzagCrossing.then-both-ways-no-cotouch`
+|===
+
+== What this means for a harness
+
+. *Exploring one order per trace class is sound for end-state checks*
+  (ZZ-14).
+. *It is not sound for per-step checks* unless the classes are taken over
+  strong independence (ZZ-15, ZZ-16). A zigzag harness checks after every
+  step, so it must use the stronger relation: two actions that touch the
+  same aspect are dependent even when their own footprints are disjoint.
+. *Everything rests on the declared footprints.* If an action writes
+  outside its declared footprint, a dependence is missed and an order
+  that matters is never explored. That is the main risk of the reduction,
+  and it is an empirical question per system. The frame audit measures
+  it.
+
+== Co-touch
+
+A _co-touch_ is one action whose footprint meets two aspects, or two
+dependent actions taken with nothing between them.
+
+Ordered-pair coverage does not see it: the last row of the table.
+
+Trace-class coverage does, in this sense: a co-touching action is
+dependent, under strong independence, on every action of either aspect,
+so its position relative to them distinguishes classes. `[CONJECTURE]`
+The proven part is the negative half above; the positive half is stated,
+not proved.
+
+In E3 the fault that no route reached needs a pause and a snapshot to
+overlap. With whole 30-tick steps they cannot. With tick-sized actions,
+"snapshot while paused" is an ordering of two dependent actions, and so a
+class of its own. `[CONJECTURE]` until the harness is built and rerun.
+
+== The coverage denominator
+
+Proposed: count trace classes over the dependence relation, not routes
+and not label pairs. `ZigzagMeasure.Coverage` is parametric in what a run
+"hits"; a trace class is one more instance. `[CONJECTURE]` as a design;
+nothing about counting classes is proved, and the number of classes for a
+given alphabet and length is not computed here.
+
+== Not done
+
+* Rocq and Lean legs for ZZ-8 and ZZ-13 to ZZ-16.
+* A proof that a sleep-set or persistent-set search visits every class.
+* Any link from this model's single footprint per action to
+  `ZigzagFrame`'s separate write set and aspect footprint.
+* The harness, and the rerun of E3.

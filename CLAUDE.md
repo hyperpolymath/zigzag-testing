@@ -33,7 +33,8 @@ Each takes one leg name (`agda`, `rocq`, `lean`, `idris`) in place of `all`.
 ## Layout
 
 - `proof/agda` — proofs of record. `ZigzagScaffold` (model), `ZigzagFrame`
-  (ZZ-5), `ZigzagCrossing` (what a route crosses).
+  (ZZ-5, ZZ-7), `ZigzagCrossing` (what a route crosses), `ZigzagMeasure`
+  (suite coverage), `ZigzagTrace` (independence and trace equivalence).
 - `proof/rocq`, `proof/lean` — recheck legs.
 - `proof/idris` — API shape; not proofs of record.
 - `docs/assessments`, `docs/experiments`, `docs/proposals`.
