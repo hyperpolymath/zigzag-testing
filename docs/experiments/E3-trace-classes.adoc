@@ -86,3 +86,94 @@ Same ten faults as the second and third runs.
 
 One cross-aspect fault. The faults are mine. Depth four only. One
 scenario. Footprints are over top-level state fields.
+
+== Results
+
+Added after the run, 15/12/2026. System: IDApTIK at `885b7c7`, the head
+of its draft pull request #345, which is stacked on #344. Neither is in
+IDApTIK's `main`. Scratch worktree. Probe:
+link:probes/idaptik_e3_traces_probe.rs[probe]. Status: `[CHECKED]` for
+every number.
+
+[cols="1,2,5",options="header"]
+|===
+| Id | Outcome | Evidence
+| T1 | *Passed* | The purpose-written test passes unfaulted and fails on F8.
+| T2 | *Passed* | 0 invariant failures over 2401 unfaulted sequences. The probe rerun was identical.
+| T3 | *Passed* | F8 detected in 218 of 2401 sequences: 76 by the new Ui invariant, 142 more only by comparison with the unfaulted run.
+| T4 | *`W` is unsound for F8, under both choices* | 103 of 1555 classes contain a detecting sequence. All `snap` first: detected in 0 of 1555. All `snap` last: detected in 87 of 1555, so 16 classes that contain a detecting sequence are missed.
+| T5 | As predicted | Unfaulted: 0 of 2400 instances fail to commute. F8: 921 of 2400 fail (`snap` against `pause` 396; against each of the other five ticking actions 105).
+| T6 | Reported | `RW`: 2401 explored, no saving. `W`: 1555 explored, 846 fewer.
+|===
+
+=== All ten faults
+
+Counts of sequences are out of 2401; counts of classes are out of 1555.
+
+[cols="1,2,2,2,2,2",options="header"]
+|===
+| Fault | Raw: invariant | Raw: differs | `W` classes with a detecting sequence | `W`, snap first: detected | `W`, snap last: detected
+| F1 | 0 | 0 | 0 | 0 | 0
+| F2 | 0 | 241 | 188 | 188 | 188
+| F3 | 0 | 196 | 149 | 149 | 149
+| F4 | 0 | 196 | 149 | 149 | 149
+| F5 | 0 | 196 | 149 | 149 | 149
+| F6 | 0 | 0 | 0 | 0 | 0
+| F7 | 1105 | 1105 | 774 | 774 | 774
+| F8 | 76 | 218 | 103 | *0* | *87*
+| F9 | 0 | 2141 | 1398 | 1398 | 1398
+| F10 | 0 | 2141 | 1398 | 1398 | 1398
+|===
+
+Invariant failures named an owner every time: Persistence 1105 (F7), Ui
+76 (F8). For the nine faults other than F8, `snap` commuted in all 2400
+instances, and both choices under `W` detect exactly the classes that
+contain a detecting sequence.
+
+== Predictions against outcomes
+
+All five held. On the third, the 87 classes detected with `snap` last
+were not split by how they were detected.
+
+== What this shows
+
+. *Tick-sized actions reach the cross-aspect fault.* 218 of 2401, against
+  0 of 256 for whole-step routes in the second and third runs. The grain
+  of an action was the obstacle.
+. *A check owned by an aspect, and not a reference run, now catches it.*
+  76 sequences fail the Ui invariant "the clock does not move while
+  paused". No unfaulted twin is needed for those.
+. *A reduction is only as sound as its footprints, and mining a healthy
+  system under-declares.* On healthy code `snap` commutes with everything:
+  0 failures in 2400. A team that mined independence from that evidence
+  would declare `snap` independent, explore 1555 sequences instead of
+  2401, and with one natural choice of representative detect F8 in none of
+  them. The fault _is_ a dependence between `snap` and `pause` that the
+  healthy system does not have.
+. *The sound declaration saves nothing here.* Read-and-write footprints
+  make every pair dependent, because every ticking action touches the
+  clock and a snapshot reads the whole state. This matches the theory:
+  `ZigzagTrace` needs `reads-inside`, and `W` breaks it.
+. *Depth is its own limit.* F6 (ending a run leaves the wrong phase) was
+  found by 192 of 256 whole-step routes and by 0 of 2401 here: no
+  four-action sequence ends a run. The two explorations cover different
+  things and neither replaces the other.
+
+== What it does not show
+
+* That trace-class reduction is useless in general. It saved nothing on a
+  system with a global clock and whole-state snapshots, at this grain of
+  footprint. Finer footprints, or a system without a shared clock, may
+  differ. `[CONJECTURE]`
+* Anything about generators. This run is exhaustive to depth four.
+* A second cross-aspect fault. There is still one, and it is mine.
+
+== Consequences for the method
+
+. Footprints used for a reduction must be read-and-write, and must be
+  checked against faulted behaviour, not only healthy behaviour. A
+  commutation check on a healthy system is necessary and not sufficient.
+. The frame audit's value is in what it finds under-declared. Here it
+  finds nothing on healthy code and 921 instances once the fault is in.
+. Coverage should say at what grain actions were taken. "Every pair of
+  aspects" at whole-step grain and at tick grain are different claims.
