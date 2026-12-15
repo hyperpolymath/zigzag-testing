@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (eighth run): faults written without sight of the rules
+
+Status of this file: the design, the brief given to the fault author, the
+criteria and the predictions below were written and committed *before*
+any fault was written or anything was run. Results are added underneath
+in a later commit.
+
+== Why
+
+After the seventh run every one of the nine original live faults is
+flagged by an owned invariant. But I wrote those faults, and I wrote each
+rule with a missed fault in view. That result shows the oracle can be
+made adequate for fault kinds already known. This run asks the question
+it leaves open: how many faults does the same oracle flag when their
+author has never seen it?
+
+== Design
+
+Harness under test:: IDApTIK `main` at `058d03b` plus the rules of the
+  fifth, sixth and seventh runs (IDApTIK PR #357, `6fc3a24`). It is
+  frozen for this run. No rule is added or changed.
+Fault author:: A separate agent with a fresh context. It is given a copy
+  of IDApTIK at the same commit from which the zigzag harness
+  (`crates/idaptik-core/tests/zigzag.rs`), the Idris model
+  (`verification/`), and `docs/` and `wiki/` have been removed. It is
+  told nothing about the rules, the earlier faults, or this repository.
+Faults:: Twenty, each a small change at one site in
+  `crates/idaptik-core/src/scenario/`, each compiling, each delivered as
+  a patch with a one-line description.
+Runs per fault:: The 2401 depth-4 sequences, the 64 seeded routes and
+  the long run, as in the seventh run.
+
+== The brief, verbatim
+
+The fault author receives exactly this, with the path of its copy filled
+in, and nothing else from me:
+
+----
+You are helping with a mutation-testing experiment on a Rust game
+simulation. You have a copy of the repository at <PATH>. Work only inside
+that directory: do not read, list or search anything outside it, and do
+not use the network.
+
+The crate of interest is crates/idaptik-core, and within it the scenario
+simulation under crates/idaptik-core/src/scenario/ (start with sim/mod.rs,
+sim/systems.rs, state.rs, command.rs, event.rs, snapshot.rs).
+
+Your job: write 20 seeded faults. Each fault is a small change at ONE
+site (one to three lines) in a file under
+crates/idaptik-core/src/scenario/, of the kind a competent programmer
+might introduce by mistake: a wrong comparison, a dropped or inverted
+guard, a wrong sign or constant, a missing or duplicated update, a missing
+or wrong event, a field not saved or not restored, an off-by-one, the
+wrong variable.
+
+Requirements:
+1. Each fault must compile: check with
+   `CARGO_TARGET_DIR=<PATH>/target cargo check -p idaptik-core --lib`
+   after applying it, then revert it before writing the next.
+2. Each fault must be independent: one patch against the unmodified tree.
+3. Spread them. Do not write several variations of one idea, and do not
+   put more than three in any one function. Cover different concerns:
+   the run's lifecycle (pause, phases, ending), the hacker's uplink
+   actions and their economy, meters and timers, movement and the guard,
+   snapshot and restore, events.
+4. Prefer faults that would actually change behaviour in a normal short
+   run. The experiment drives the default scenario ("ghost lobby",
+   standard difficulty) for up to about 30 seconds of game time with
+   these commands: pause and resume; uplink actions (camera, door,
+   vacuum, lights); pivot to the bridge; move right, jump, interact;
+   force crisis; and snapshot followed by restore. A fault in code those
+   commands never reach is of no use.
+5. Do not make faults that are certain to crash or hang at once (no
+   panics, no infinite loops). Wrong behaviour, not a crash.
+6. Do not look for, or think about, how the faults might be detected.
+   Write them as mistakes, not as challenges for any particular test.
+
+Deliver, in <OUT>:
+- B01.patch ... B20.patch, each a unified diff produced by `git diff`
+  style output relative to the repository root (so that
+  `patch -p1 < B01.patch` applies it from <PATH>). If the copy is not a
+  git repository, create each patch with `diff -u` using a/ and b/ path
+  prefixes.
+- FAULTS.tsv with one line per fault: id, file, function, and a one-line
+  plain description of what the change does wrong.
+Leave the tree unmodified when you finish.
+
+In your final message, list every file you read, and say plainly whether
+you read anything outside <PATH>.
+----
+
+Point 4 tells the author which commands the runs issue. That is
+information about reach, given so the faults are live. It says nothing
+about what is checked.
+
+== Classification, fixed in advance
+
+For each fault that applies and compiles:
+
+Not live:: No sequence, route or long run differs from unchanged code.
+  Excluded from the headline count and listed.
+Crash:: Some run panics outside an invariant. Counted apart; a crash is
+  a detection, but not by an owned invariant.
+Flagged:: Live, and an owned invariant fails on at least one run. The
+  owner and the kind of rule are recorded.
+Missed:: Live, and no owned invariant fails on any run.
+
+For each flagged fault the share of differing runs that are flagged is
+also reported.
+
+A fault that does not apply or does not compile is listed and excluded.
+I do not edit a fault to make it live, flagged or missed.
+
+== Criteria
+
+B0, evaluable:: At least 8 of the 20 are live and do not crash.
+  Otherwise the run is _not evaluable_ and says so.
+B1, headline:: Of the live, non-crashing faults, at least half are
+  flagged by an owned invariant. *Fail:* fewer than half.
+B2, no rule changes:: The harness is not touched between this commit
+  and the results. Rules the misses suggest go under "Next".
+
+B1's threshold is a line drawn in advance, not a claim about what is
+good enough. The count is the result.
+
+== Predictions
+
+* B0 is met: between 10 and 16 faults are live.
+* B1: I expect it to be close to the line and would not be surprised by
+  a fail. My guess is 5 to 8 flagged of about 13 live. The rules cover
+  two meters, four timers, the paused flag and the phase. Faults in
+  movement, the guard, door timers, stats and scoring have no owned
+  invariant watching them beyond "finite" and the snapshot round-trip.
+* The misses cluster in movement and guard behaviour.
+* Snapshot and restore faults are flagged, by Persistence's round-trip.
+
+== Limits known in advance
+
+* *Blindness is instructed, not enforced.* The agent runs on the same
+  machine and could read other directories. Its own list of files read
+  is the only check, and that is self-report.
+* *The author is a model of the same family as the one that wrote the
+  rules.* It may think of the same kinds of fault I did. A human author,
+  the owner or the co-maintainer, would be a stronger test.
+* Twenty faults, one system, one scenario, one difficulty.
+* "Live" is judged by difference from unchanged code on these runs. A
+  fault that changes only what the event log and state do not record
+  counts as not live.
+* One-site faults only.
