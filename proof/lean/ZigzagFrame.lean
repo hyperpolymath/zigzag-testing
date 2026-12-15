@@ -72,9 +72,18 @@ theorem touched_suffices {s t : (l : Loc) → Val l} (r : Route Step s t)
     exact Checked.cons h
       (ih (step_all fp wr Step Touched Inv inv_local step_frame touched_dec _ _ _ ‹_› chk h))
 
+include inv_local step_frame touched_dec in
+/-- ZZ-7: a step that breaks an invariant touches its aspect. -/
+theorem violation_touches (s s' : (l : Loc) → Val l) (e : Event) (a : Aspect)
+    (st : Step s e s') (h : Inv a s) (broken : ¬ Inv a s') : Touched e a :=
+  match touched_dec e a with
+  | Or.inl t => t
+  | Or.inr dis => absurd (frame fp wr Step Inv inv_local step_frame s s' e a dis st h) broken
+
 end Footprint
 
 end ZigzagFrame
 
 #print axioms ZigzagFrame.frame
 #print axioms ZigzagFrame.touched_suffices
+#print axioms ZigzagFrame.violation_touches

@@ -21,7 +21,7 @@ scan() {
 
 agda_flags=(--safe --without-K --cubical-compatible -W error)
 agda_leg() {
-  for m in ZigzagScaffold ZigzagFrame ZigzagCrossing; do
+  for m in ZigzagScaffold ZigzagFrame ZigzagCrossing ZigzagMeasure; do
     (cd "$work/proof/agda" && agda "${agda_flags[@]}" -i . "$m.agda")
   done
   echo "PASS: Agda leg, invocation: agda ${agda_flags[*]}"
