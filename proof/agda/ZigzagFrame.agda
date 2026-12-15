@@ -77,3 +77,14 @@ module Footprint
     touched-suffices h done = done h
     touched-suffices h (cons {st = st} chk c) =
       cons h (touched-suffices (step-all st chk h) c)
+
+    -- ZZ-7 (violation locality): if a step breaks an aspect's invariant,
+    -- the step touches that aspect.  This is the frame lemma read
+    -- backwards, and it is what the frame audit tests: a broken
+    -- invariant on an untouched aspect refutes H1, H2 or H3.
+    violation-touches : {s s' : State} {e : Event} (a : Aspect)
+                      → Step s e s' → Inv a s → (Inv a s' → ⊥)
+                      → Touched e a
+    violation-touches {e = e} a st h broken with touched? e a
+    ... | inl t   = t
+    ... | inr dis = ⊥-elim (broken (frame a dis st h))

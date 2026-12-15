@@ -78,7 +78,18 @@ Section Footprint.
       apply IH. exact (step_all s s' e st chk h).
   Qed.
 
+  (* ZZ-7: a step that breaks an invariant touches its aspect. *)
+  Theorem violation_touches : forall (s s' : State) (e : Event) (a : Aspect),
+      Step s e s' -> Inv a s -> ~ Inv a s' -> Touched e a.
+  Proof.
+    intros s s' e a st h broken.
+    destruct (touched_dec e a) as [t | dis].
+    - exact t.
+    - exfalso. apply broken. exact (frame s s' e a dis st h).
+  Qed.
+
 End Footprint.
 
 Print Assumptions frame.
 Print Assumptions touched_suffices.
+Print Assumptions violation_touches.
