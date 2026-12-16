@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (ninth run): does an inventory of what is unowned predict the misses?
+
+Status of this file: the design, the predictor, the brief, the criteria
+and the predictions below were written and committed *before* the second
+blind fault set was written or anything was run. Results are added
+underneath in a later commit.
+
+The eighth run (`E3-blind-faults.adoc`) is in zigzag-testing PR 18, not
+merged when this was written.
+
+== Why
+
+In the eighth run owned invariants flagged 4 of 16 live faults written
+without sight of the rules. The misses were in state and events no
+aspect owns an invariant over. I conjectured there that an inventory of
+what is unowned, written before any more rules, would have predicted
+most of the misses. This run tests that on faults the inventory has not
+seen.
+
+== The inventory
+
+IDApTIK `acb89ed`, `docs/verification/zigzag-ownership.tsv`: one row for
+each of the 55 fields of a snapshot and each of the 69 kinds of event,
+with a strength.
+
+[cols="1,3,1,1",options="header"]
+|===
+| Strength | Meaning | Fields | Event kinds
+| exact | a rule fixes the value from the value before and the tick's commands or events | 3 | 2
+| bounded | a rule limits how it may move on some ticks | 3 | 0
+| range | only a range, finiteness or one-state relation is checked | 6 | 0
+| read | a rule reads it to classify a tick | 1 | 8
+| none | nothing reads it | 42 | 59
+|===
+
+It was written by reading the harness, after the eighth run. A test in
+IDApTIK keeps it complete against the source. No rule was added or
+changed: the harness's rules are those of IDApTIK `6fc3a24`.
+
+*The inventory was written with the first blind set's misses in mind.*
+How well it fits that set is therefore reported below as a fit, not as
+evidence. The evidence is the second set.
+
+== The predictor, fixed here
+
+For a fault, compare each run with the same run on unchanged code, step
+by step, field by field and event kind by event kind.
+
+* `D0`: the fields and event kinds that differ at the _first_ step where
+  anything differs, over all runs. The fault's direct effect.
+* `D`: the fields and event kinds that differ at _any_ step of any run.
+  Direct effect and everything that follows from it.
+
+Prediction, in this order:
+
+. If some run first differs at a snapshot-and-restore step: *flagged*
+  (the round-trip covers every field there).
+. Else if `D0` contains an `exact` row: *flagged*.
+. Else if every row in `D` is `none` or `read`: *missed*.
+. Else: *no prediction*. A `bounded` or `range` row is involved and the
+  inventory does not say whether the rule's limit is crossed.
+
+A field is compared by its serialised value; an event kind by the
+serialised events of that kind emitted in the step. A field absent from
+the serialisation compares as absent.
+
+Rule 3 is close to a tautology: a rule cannot fire on what it does not
+read. It can still be wrong, because the strengths were assigned by hand
+and a row marked `none` might be read after all. Rule 2 is a real claim:
+that an exact rule fires when its field is directly disturbed.
+
+== Design
+
+Harness:: IDApTIK `acb89ed`: the rules of `6fc3a24` plus the inventory
+  and its completeness test. Frozen.
+First set:: The 20 faults of the eighth run. Retrospective.
+Second set:: 20 new faults from a separate agent with a fresh context,
+  given the same stripped copy of IDApTIK as before, with the inventory
+  file removed as well. Its brief is the eighth run's brief, verbatim,
+  with this added after point 6:
++
+----
+7. Twenty faults have already been written for this experiment by
+   someone else; they are listed in <PATH>/USED.tsv (id, file, function,
+   description). Do not repeat any of them, and do not write a close
+   variation of one. Choose different sites and different mistakes.
+----
++
+`USED.tsv` is the first author's own list. It describes faults, and says
+nothing of what is checked or which were caught.
+Runs per fault:: 2401 sequences, 64 routes, the long run.
+Classification:: As in the eighth run: not live, crash, flagged, missed.
+
+== Criteria
+
+I0, evaluable:: At least 8 of the second set are live and do not crash.
+I1, the predictor is right:: Of the second set's live faults that get a
+  prediction, at least four in five are predicted correctly. *Fail:*
+  fewer.
+I2, the predictor says something:: At least half of the second set's
+  live faults get a prediction. *Fail:* fewer; the inventory is then too
+  coarse to be of use.
+I3, replication:: Not pass or fail. The flagged share of the second
+  set's live faults is reported beside the eighth run's 4 of 16.
+
+No rule and no inventory row is changed between this commit and the
+results. A row found to be wrong is reported and left.
+
+== Predictions
+
+* I0 is met.
+* I1 passes, at about nine in ten. I expect the errors to be rule 2
+  firing on a fault whose exact field differs only in how it is
+  serialised, or whose direct effect is a legal value.
+* I2 is close. Many faults will touch `alert`, `player` or `billy`
+  directly, which are `bounded` or `range` rows, and get no prediction. I
+  would not be surprised by a fail.
+* I3: again under half flagged; my guess is 3 to 6 of about 15.
+* On the first set, as a fit: B20 is predicted flagged and was missed
+  (its `actions` field differs only in serialisation).
+
+== Limits known in advance
+
+* One system; one inventory; two sets of twenty.
+* The second author is told the first set's faults. That keeps the
+  sample fresh at the cost of independence: it is steered away from
+  twenty sites.
+* Both authors and the inventory's author are models of one family.
+* Blindness is instructed, not enforced.
+* The predictor needs an unchanged twin to compute `D0` and `D`. It is a
+  test of the inventory, not something a harness could run in normal
+  use. What a harness can use is the table of counts above.
+* A correct prediction of "missed" is a statement that the oracle has a
+  hole there. A high score on I1 would mean the holes are known, not
+  that they are small.
