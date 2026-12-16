@@ -218,14 +218,14 @@ strongest row in their direct effect.
 [cols="2,1,1",options="header"]
 |===
 | Strongest row directly disturbed | Live faults (both sets) | Flagged
-| `range` | 13 | 0
-| `bounded` | 4 | 2 (C03, C12)
+| `range` | 12 | 0
+| `bounded` | 5 | 2 (C03, C12)
 |===
 
-*A `range` row caught nothing in thirteen faults.* "Finite", "not
+*A `range` row caught nothing in twelve faults.* "Finite", "not
 negative" and "within 0..1" are checks the simulation's own clamps
 already guarantee, the same finding as the second run made about the
-meters. A `bounded` row caught two of four, and those two on every run
+meters. A `bounded` row caught two of five, and those two on every run
 the fault changed.
 
 === Replication
@@ -289,7 +289,7 @@ and kept away from them.
 Each a new pre-registered run.
 
 . Replace the `range` rows with rules that can fail, starting with the
-  two that hold the most missed faults: the guard (`billy`, 6 of the 13)
+  two that hold the most missed faults: the guard (`billy`, 6 of the 12)
   and the player (`player`, 3).
 . Check the pause-and-clock rule on the routes as well as the
   sequences: C01 is flagged on all 1105 differing sequences and on none
