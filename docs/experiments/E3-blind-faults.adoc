@@ -283,7 +283,12 @@ Serialisation (B20):: The round-trip invariant restores from the
   the same family as the rules' author, and three of its twenty faults
   re-derive faults of mine. A human author would likely overlap less,
   which on this evidence would make the count lower, not higher.
-* Blindness rests on the author's own report.
+* Blindness rests on the author's own report. Added after the ninth run:
+  the second blind author reported that this repository's `CLAUDE.md`
+  was supplied to its context automatically, and this author very
+  probably had it too. That file names the zigzag method and the proof
+  files here. It does not describe IDApTIK's harness or what it checks,
+  so I do not think the rules leaked, and cannot show they did not.
 * Twenty faults is a small sample; four of sixteen should be read as
   "about a quarter, roughly", not as a rate.
 * B20's liveness is an artefact of how my digest is computed, though the
