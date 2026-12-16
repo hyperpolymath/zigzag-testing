@@ -134,3 +134,165 @@ results. A row found to be wrong is reported and left.
 * A correct prediction of "missed" is a statement that the oracle has a
   hole there. A high score on I1 would mean the holes are known, not
   that they are small.
+
+'''
+
+== Results
+
+Added after the run. Everything above this line is as committed
+beforehand (`55db6dc`). Harness and inventory: IDApTIK `acb89ed`,
+untouched. The unchanged trace was recorded once and compared with a
+second unchanged run: no difference in 2466 runs.
+
+*I1 fails and I2 fails.* The predictor made a prediction for 7 of 17
+live faults and was right on 5 of them.
+
+=== The second set
+
+Twenty patches, each applying and compiling; the author's list is in
+`probes/blind-faults-2/FAULTS.tsv`. 17 are live, none crash, 3 are not
+live (C06, C16, C17).
+
+[cols="1,4,2,2,2",options="header"]
+|===
+| Id | What it does wrong (author's words, shortened) | Strongest row in the direct effect | Predicted | Actual
+| C01 | The game advances while paused | exact (`actions`) | flagged | Flagged, Ui: the clock moved while paused. *Right*
+| C02 | Guard skips his walk-in on crisis | range (`billy`) | none | Missed
+| C03 | An uplink does not deduct bandwidth | bounded (`bandwidth`) | none | *Flagged*, Network, meter rule; every differing run
+| C04 | Every unrouted press emits a denial | none (`throttles`) | missed | Missed. *Right*
+| C05 | The bridge pivot resolves to another host | exact (`actions`) | flagged | Missed. *Wrong*
+| C07 | Guard's front and rear sight swapped | range (`billy`) | none | Missed
+| C08 | Guard never badges through a door | range (`billy`) | none | Missed
+| C09 | Restore re-emits the start events | none (events) | missed | Missed. *Right*
+| C10 | Restore loses the agents' sessions | nothing differs before the failure | missed | Flagged, Persistence. *Wrong*
+| C11 | Lights-out timer read from the wrong timer | range (`support`) | none | Missed
+| C12 | Maximum alert overwritten each tick | bounded (`max_alert`) | none | *Flagged*, Security, meter rule; every differing run
+| C13 | Player rests a body-height too low | range (`player`) | none | Missed
+| C14 | Movement noise normalised wrongly | range (`player`) | none | Missed
+| C15 | Killing the lights is not counted | none (`lights_uses`) | missed | Missed. *Right*
+| C18 | Low-bandwidth penalty applied the wrong way | range (`support`) | none | Missed
+| C19 | Guard goes into shock at once | range (`billy`) | none | Missed
+| C20 | Exit objective available in the wrong phase | none (`objective_ledger`) | missed | Missed. *Right*
+|===
+
+=== Criteria
+
+[cols="1,4,1",options="header"]
+|===
+| Criterion | Measured | Verdict
+| I0 | 17 of 20 live, none crashing. | Met
+| I1 | 7 predictions; 5 right (C01, C04, C09, C15, C20), 2 wrong (C05, C10). The line was four in five. | *Fails*
+| I2 | 7 of 17 live faults get a prediction. The line was half. | *Fails*
+| I3 | 4 of 17 flagged (C01, C03, C10, C12). The eighth run had 4 of 16. | Reported
+|===
+
+=== The first set, as a fit only
+
+Ten predictions, seven right. Wrong: B04 and B20 predicted flagged and
+missed; B18 predicted missed and flagged. Seven faults got no
+prediction, all missed. The tracer counts B02 as live (the tick counter
+differs), which the eighth run's digest did not.
+
+=== Why the predictor was wrong
+
+. *My rule 1 mis-described the round-trip invariant.* I wrote that a
+  fault is flagged if a run first differs at a snapshot-and-restore
+  step. But the round-trip runs on a throwaway copy on every tick, and
+  fails as soon as restore does not reproduce the state, whether or not
+  the live run was ever restored. C10 and B18 never differ from
+  unchanged code before they are flagged. Both errors of "predicted
+  missed" across the two sets are this.
+. *An exact field can differ and still be legal.* C05 sends the pivot
+  to the wrong host; uplinks are then accepted at different times, the
+  cooldown timers differ, and each timer still obeys its rule. B04 is
+  the same for the phase. An exact rule checks that a field follows its
+  law, not that it has the right value.
+. *B20 differs only in how it is serialised.*
+
+=== What the "no prediction" class shows
+
+This was not a criterion; it is the most useful number in the run.
+Across both sets, 17 live faults had a `bounded` or `range` row as the
+strongest row in their direct effect.
+
+[cols="2,1,1",options="header"]
+|===
+| Strongest row directly disturbed | Live faults (both sets) | Flagged
+| `range` | 13 | 0
+| `bounded` | 4 | 2 (C03, C12)
+|===
+
+*A `range` row caught nothing in thirteen faults.* "Finite", "not
+negative" and "within 0..1" are checks the simulation's own clamps
+already guarantee, the same finding as the second run made about the
+meters. A `bounded` row caught two of four, and those two on every run
+the fault changed.
+
+=== Replication
+
+4 of 17 flagged, against 4 of 16. Two independent draws from the same
+kind of author give about a quarter each time. Of the second set's four,
+none repeats a fault of mine: its author was told the first set's sites
+and kept away from them.
+
+=== Predictions against results
+
+* I0 met: correct.
+* "I1 passes, at about nine in ten": *wrong.* Five of seven.
+* "I2 is close; I would not be surprised by a fail": it failed, and not
+  closely.
+* "3 to 6 flagged of about 15": 4 of 17. Correct.
+* B20 on the first set: as predicted.
+* I expected the errors to be exact fields differing legally or by
+  serialisation. Two of five errors across both sets are that; one is
+  serialisation; two are the round-trip, which I had not foreseen.
+
+== What this shows
+
+. *The conjecture is not supported as I stated it.* I said an inventory
+  would have predicted most of the misses. Used as a predictor it spoke
+  for fewer than half the faults and was wrong on two in seven.
+. *It is supported in a weaker form that is still worth having.* Every
+  fault whose effect stayed within `none` and `read` rows was missed,
+  save the two caught by the round-trip (8 of 10 across both sets). And
+  no fault was flagged by a `range` row. So for this harness: a row of
+  `none` or `range` means a fault there goes unseen. That is 48 of 55
+  fields and 59 of 69 event kinds.
+. *The strength labels need one change of meaning, not of rows.*
+  `range` should be read as `none`. I have not edited the inventory; the
+  rows stand as committed.
+. *"Exact" does not mean "has the right value".* It means the field
+  obeys its law. A fault upstream that feeds the law different inputs
+  passes.
+. *The flagged share is stable at about a quarter* over two draws.
+
+== Limits
+
+* The pre-registered limits hold.
+* *Blindness was weaker than I reported in the eighth run.* The second
+  author stated that this repository's `CLAUDE.md` was supplied to its
+  context automatically. That file names the zigzag method and the proof
+  files here; it does not mention IDApTIK's harness or what it checks.
+  The first author very probably had it too. I do not think the rules
+  leaked, and cannot show they did not.
+* The table of `range` and `bounded` rows was made after seeing results
+  and is not a tested claim.
+* Counting the direct effect by its strongest row is my choice; a fault
+  that disturbs both a `range` and a `none` row is counted under
+  `range`.
+* The second set's patches are kept with the first, in IDApTIK draft PR
+  358, under that repository's licence; their checksums are in
+  `probes/blind-faults-2/SHA256SUMS`.
+
+== Next
+
+Each a new pre-registered run.
+
+. Replace the `range` rows with rules that can fail, starting with the
+  two that hold the most missed faults: the guard (`billy`, 6 of the 13)
+  and the player (`player`, 3).
+. Check the pause-and-clock rule on the routes as well as the
+  sequences: C01 is flagged on all 1105 differing sequences and on none
+  of 61 differing routes.
+. A round-trip through bytes (B20).
+. A blind set from a human author.
