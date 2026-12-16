@@ -1,4 +1,6 @@
 # sha256 of the patch files as delivered. The patches quote IDApTIK source and are not copied here.
+# They are kept in IDApTIK, docs/verification/zigzag-blind-faults/, each under a three-line header;
+# to check one, drop its first three lines before hashing.
 947ae3125e4352e272c35c127f8f212f12d56a6b38b2e99fe62a37e09412482c  B01.patch
 1aa3cdf5e87c01639b98c7c0af8595085aa38306e396b53649ab25c43e85d401  B02.patch
 2fac281097d32c3fdfb29863a2da768cb3659ad2327fe9cd25a5f1aeefb1c5dc  B03.patch

@@ -292,9 +292,10 @@ Serialisation (B20):: The round-trip invariant restores from the
   them.
 * The patches quote IDApTIK source, which is under a different licence
   from this repository, so they are not copied here. Their checksums are
-  in `probes/blind-faults/SHA256SUMS`. The patches themselves exist only
-  in this session's scratch space unless the owner says where to keep
-  them.
+  in `probes/blind-faults/SHA256SUMS`. The patches themselves are kept in
+  IDApTIK, `docs/verification/zigzag-blind-faults/` (draft PR 358 there,
+  not merged when this was written), each under a three-line header that
+  `patch` ignores; the checksums are of the files without that header.
 
 == Next
 
