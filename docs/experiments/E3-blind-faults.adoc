@@ -312,3 +312,24 @@ Not done here; each would be a new pre-registered run.
 . A round-trip through bytes for Persistence (B20).
 . One rule of a new shape: something that must eventually happen (B04).
 . A blind set from a human author.
+
+== Correction, added after the tenth run's fault author reported
+
+The fault authors in this run were less blind than this file says above.
+A later author reported that its context carried, without its opening
+anything:
+
+* this repository's `CLAUDE.md`, which names the zigzag method and the
+  proof files here; and
+* a list of short titles from the session that ran these experiments,
+  among them "Clamped-meter invariants", "Cooldown invariants", "Command
+  rules F2 F3" and, by then, "Guard and player rules".
+
+Neither states a rule. The titles do name the areas the rules cover. The
+authors in this run very probably had the titles that existed when they
+wrote. So "written without sight of the rules" is true of the rules'
+content and not of their topics. Which way that moves the counts is not
+known: an author who knows meters, cooldowns and commands are checked
+might avoid those areas or drift toward them. A set from an author with
+no shared context, or from a person, would settle it. The counts above
+stand as measured; what they are evidence of is weaker than stated.
