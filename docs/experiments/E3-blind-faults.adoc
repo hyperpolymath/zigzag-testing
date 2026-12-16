@@ -1,0 +1,335 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (eighth run): faults written without sight of the rules
+
+Status of this file: the design, the brief given to the fault author, the
+criteria and the predictions below were written and committed *before*
+any fault was written or anything was run. Results are added underneath
+in a later commit.
+
+== Why
+
+After the seventh run every one of the nine original live faults is
+flagged by an owned invariant. But I wrote those faults, and I wrote each
+rule with a missed fault in view. That result shows the oracle can be
+made adequate for fault kinds already known. This run asks the question
+it leaves open: how many faults does the same oracle flag when their
+author has never seen it?
+
+== Design
+
+Harness under test:: IDApTIK `main` at `058d03b` plus the rules of the
+  fifth, sixth and seventh runs (IDApTIK PR #357, `6fc3a24`). It is
+  frozen for this run. No rule is added or changed.
+Fault author:: A separate agent with a fresh context. It is given a copy
+  of IDApTIK at the same commit from which the zigzag harness
+  (`crates/idaptik-core/tests/zigzag.rs`), the Idris model
+  (`verification/`), and `docs/` and `wiki/` have been removed. It is
+  told nothing about the rules, the earlier faults, or this repository.
+Faults:: Twenty, each a small change at one site in
+  `crates/idaptik-core/src/scenario/`, each compiling, each delivered as
+  a patch with a one-line description.
+Runs per fault:: The 2401 depth-4 sequences, the 64 seeded routes and
+  the long run, as in the seventh run.
+
+== The brief, verbatim
+
+The fault author receives exactly this, with the path of its copy filled
+in, and nothing else from me:
+
+----
+You are helping with a mutation-testing experiment on a Rust game
+simulation. You have a copy of the repository at <PATH>. Work only inside
+that directory: do not read, list or search anything outside it, and do
+not use the network.
+
+The crate of interest is crates/idaptik-core, and within it the scenario
+simulation under crates/idaptik-core/src/scenario/ (start with sim/mod.rs,
+sim/systems.rs, state.rs, command.rs, event.rs, snapshot.rs).
+
+Your job: write 20 seeded faults. Each fault is a small change at ONE
+site (one to three lines) in a file under
+crates/idaptik-core/src/scenario/, of the kind a competent programmer
+might introduce by mistake: a wrong comparison, a dropped or inverted
+guard, a wrong sign or constant, a missing or duplicated update, a missing
+or wrong event, a field not saved or not restored, an off-by-one, the
+wrong variable.
+
+Requirements:
+1. Each fault must compile: check with
+   `CARGO_TARGET_DIR=<PATH>/target cargo check -p idaptik-core --lib`
+   after applying it, then revert it before writing the next.
+2. Each fault must be independent: one patch against the unmodified tree.
+3. Spread them. Do not write several variations of one idea, and do not
+   put more than three in any one function. Cover different concerns:
+   the run's lifecycle (pause, phases, ending), the hacker's uplink
+   actions and their economy, meters and timers, movement and the guard,
+   snapshot and restore, events.
+4. Prefer faults that would actually change behaviour in a normal short
+   run. The experiment drives the default scenario ("ghost lobby",
+   standard difficulty) for up to about 30 seconds of game time with
+   these commands: pause and resume; uplink actions (camera, door,
+   vacuum, lights); pivot to the bridge; move right, jump, interact;
+   force crisis; and snapshot followed by restore. A fault in code those
+   commands never reach is of no use.
+5. Do not make faults that are certain to crash or hang at once (no
+   panics, no infinite loops). Wrong behaviour, not a crash.
+6. Do not look for, or think about, how the faults might be detected.
+   Write them as mistakes, not as challenges for any particular test.
+
+Deliver, in <OUT>:
+- B01.patch ... B20.patch, each a unified diff produced by `git diff`
+  style output relative to the repository root (so that
+  `patch -p1 < B01.patch` applies it from <PATH>). If the copy is not a
+  git repository, create each patch with `diff -u` using a/ and b/ path
+  prefixes.
+- FAULTS.tsv with one line per fault: id, file, function, and a one-line
+  plain description of what the change does wrong.
+Leave the tree unmodified when you finish.
+
+In your final message, list every file you read, and say plainly whether
+you read anything outside <PATH>.
+----
+
+Point 4 tells the author which commands the runs issue. That is
+information about reach, given so the faults are live. It says nothing
+about what is checked.
+
+== Classification, fixed in advance
+
+For each fault that applies and compiles:
+
+Not live:: No sequence, route or long run differs from unchanged code.
+  Excluded from the headline count and listed.
+Crash:: Some run panics outside an invariant. Counted apart; a crash is
+  a detection, but not by an owned invariant.
+Flagged:: Live, and an owned invariant fails on at least one run. The
+  owner and the kind of rule are recorded.
+Missed:: Live, and no owned invariant fails on any run.
+
+For each flagged fault the share of differing runs that are flagged is
+also reported.
+
+A fault that does not apply or does not compile is listed and excluded.
+I do not edit a fault to make it live, flagged or missed.
+
+== Criteria
+
+B0, evaluable:: At least 8 of the 20 are live and do not crash.
+  Otherwise the run is _not evaluable_ and says so.
+B1, headline:: Of the live, non-crashing faults, at least half are
+  flagged by an owned invariant. *Fail:* fewer than half.
+B2, no rule changes:: The harness is not touched between this commit
+  and the results. Rules the misses suggest go under "Next".
+
+B1's threshold is a line drawn in advance, not a claim about what is
+good enough. The count is the result.
+
+== Predictions
+
+* B0 is met: between 10 and 16 faults are live.
+* B1: I expect it to be close to the line and would not be surprised by
+  a fail. My guess is 5 to 8 flagged of about 13 live. The rules cover
+  two meters, four timers, the paused flag and the phase. Faults in
+  movement, the guard, door timers, stats and scoring have no owned
+  invariant watching them beyond "finite" and the snapshot round-trip.
+* The misses cluster in movement and guard behaviour.
+* Snapshot and restore faults are flagged, by Persistence's round-trip.
+
+== Limits known in advance
+
+* *Blindness is instructed, not enforced.* The agent runs on the same
+  machine and could read other directories. Its own list of files read
+  is the only check, and that is self-report.
+* *The author is a model of the same family as the one that wrote the
+  rules.* It may think of the same kinds of fault I did. A human author,
+  the owner or the co-maintainer, would be a stronger test.
+* Twenty faults, one system, one scenario, one difficulty.
+* "Live" is judged by difference from unchanged code on these runs. A
+  fault that changes only what the event log and state do not record
+  counts as not live.
+* One-site faults only.
+
+'''
+
+== Results
+
+Added after the run. Everything above this line is as committed
+beforehand (`6d30a9c`). The harness is IDApTIK `6fc3a24`, untouched
+between that commit and these results (B2 holds). The unchanged baseline
+was run twice, identically, and its digests equal the seventh run's.
+
+*B1 fails. Four of sixteen live faults are flagged by an owned
+invariant.* The line was eight.
+
+=== What the author delivered
+
+Twenty patches, each applying and compiling. Its list is in
+`probes/blind-faults/FAULTS.tsv`, unedited. It reported the files it
+read, all inside its copy, and said it read nothing outside. That is
+self-report; I could not check it.
+
+=== Classification
+
+[cols="1,4,1,1,2",options="header"]
+|===
+| Id | What it does wrong (author's words, shortened) | Sequences that differ (of 2401) | Routes that differ (of 64) | Class
+| B01 | Pause and resume events are swapped | 1105 | 61 | *Missed*
+| B02 | Tick counter not incremented | 0 | 0 | Not live
+| B03 | Crisis alert boost uses min for max | 911 | 0 | *Missed*
+| B04 | The quiet phase never ends by timer | 0 | 0 | *Missed* (long run differs)
+| B05 | An uplink on cooldown is never denied | 22 | 56 | Flagged: Network, cooldown rule; all differing runs
+| B06 | Cooldown set from the bandwidth cost | 196 | 60 | Flagged: Network, cooldown rule; all differing runs
+| B07 | Routed door countdown uses the wrong duration | 0 | 0 | Not live
+| B08 | Lights-out stun uses min for max | 0 | 44 | *Missed*
+| B09 | Camera loop lasts the wrong time | 196 | 0 | *Missed*
+| B10 | Vacuum-routed event not emitted | 0 | 0 | Not live
+| B11 | Pivot hop penalty added, not subtracted | 911 | 0 | *Missed*
+| B12 | Alert decay rates swapped between phases | 1046 | 0 | *Missed*
+| B13 | Door-hold event reports the wrong duration | 0 | 0 | Not live
+| B14 | A jump does not clear the grounded flag | 0 | 3 | *Missed*
+| B15 | A body blocked at a door lands past it | 0 | 41 | *Missed*
+| B16 | The guard faces away from his travel | 911 | 0 | *Missed*
+| B17 | Guard state-change event has from equal to to | 911 | 62 | *Missed*
+| B18 | Restore takes the tick counter from a fresh run | 2141 | 64 | Flagged: Persistence, round-trip; all differing runs
+| B19 | Snapshot always records paused as false | 218 | 0 | Flagged: Ui, pause rule; all differing sequences
+| B20 | Cooldown not serialised | 2401 | 0 | *Missed*
+|===
+
+No fault crashed. For B02, B07, B10 and B13 the long run is also
+identical to unchanged code.
+
+=== Criteria
+
+[cols="1,4,1",options="header"]
+|===
+| Criterion | Measured | Verdict
+| B0 | 16 of 20 live, none crashing. | Met
+| B1 | 4 of 16 live faults flagged by an owned invariant (B05, B06, B18, B19). 12 missed. | *Fails* (line: 8)
+| B2 | Harness untouched; no rule added or changed. | Met
+|===
+
+=== The four that were flagged are mostly faults I had already written
+
+* B19 is my F8, the same line changed the same way.
+* B05 is my F11 by another route: the cooldown gate never denies.
+* B06 is close to my F5: the cooldown is set wrongly on acceptance.
+* B18 is new to this programme. It is caught by the snapshot round-trip,
+  the oldest of the added invariants.
+
+So of the faults that resemble nothing I had written, the owned
+invariants flag one, B18. The rules of the fifth, sixth and seventh runs
+flag three blind faults, and all three are near-copies of faults those
+rules were built against.
+
+=== What was missed, by kind
+
+Events that say the wrong thing (B01, B17):: The state is right and the
+  event is wrong. No rule reads these events against the state. The
+  phase rule does exactly that for phase events, and only for them.
+Amounts, where the rules only bound a direction or a cap (B03, B12)::
+  B12 swaps two decay rates; the meter rule allows any decay up to the
+  larger. B03 changes the alert on the tick crisis begins, which emits
+  events, so the tick is unclassified and unchecked.
+State no owned invariant reads (B08, B09, B11, B14, B15, B16):: The
+  guard's stun and facing, the camera loop timer, the support target,
+  the grounded flag, a position against a door. "Finite" is the only
+  check on positions.
+A timer that should fire and never does (B04):: Nothing requires the
+  crisis to arrive. Every rule here says what must not happen; none says
+  what must eventually happen.
+Serialisation (B20):: The round-trip invariant restores from the
+  in-memory snapshot and never goes through bytes, so a field dropped on
+  save is invisible to it. The fault shows as "live" only because my
+  digest serialises the state. A saved game would lose its cooldowns.
+
+=== Predictions against results
+
+* "Between 10 and 16 live": 16. Correct, at the top of the range.
+* "5 to 8 flagged of about 13": 4 of 16. *Wrong, and on the optimistic
+  side.* I said I would not be surprised by a fail; the fail is clearer
+  than I guessed.
+* "The misses cluster in movement and guard behaviour": partly. Five of
+  the twelve are there. I did not foresee the wrong events or the wrong
+  amounts.
+* "Snapshot and restore faults are flagged by Persistence's
+  round-trip": B18 yes; B19 flagged by Ui's rule instead; B20 *not
+  flagged at all*. Wrong for B20.
+
+== What this shows
+
+. *The seventh run's nine of nine did not generalise.* On faults written
+  without sight of the rules, the same oracle flags four of sixteen, and
+  one of thirteen once near-copies of my own faults are set aside. The
+  caution in the seventh run's limits was warranted and, if anything,
+  too mild.
+. *Where a rule applies it is complete; the trouble is where none
+  applies.* All four flagged faults are flagged on every run they
+  change. The misses are not near-misses of existing rules, except B12
+  and B03. They are in state and events that no aspect owns an
+  invariant over.
+. *Difference from unchanged code saw sixteen; owned invariants saw
+  four.* That is the second run's finding again (eight against two),
+  after three runs of adding rules. Adding a rule per missed fault moves
+  the count on the faults in hand and little else.
+. `[CONJECTURE]` The rules that would have helped here are not more
+  rules of the same shape, but coverage: every piece of state and every
+  event kind either has an owner with an invariant over it, or is listed
+  as unowned. An inventory of what is _not_ checked, kept next to the
+  receipt, would have predicted most of these misses in advance.
+
+== Limits
+
+* The pre-registered limits hold. In particular the author is a model of
+  the same family as the rules' author, and three of its twenty faults
+  re-derive faults of mine. A human author would likely overlap less,
+  which on this evidence would make the count lower, not higher.
+* Blindness rests on the author's own report. Added after the ninth run:
+  the second blind author reported that this repository's `CLAUDE.md`
+  was supplied to its context automatically, and this author very
+  probably had it too. That file names the zigzag method and the proof
+  files here. It does not describe IDApTIK's harness or what it checks,
+  so I do not think the rules leaked, and cannot show they did not.
+* Twenty faults is a small sample; four of sixteen should be read as
+  "about a quarter, roughly", not as a rate.
+* B20's liveness is an artefact of how my digest is computed, though the
+  fault is real.
+* The classification of misses into kinds is mine, made after seeing
+  them.
+* The patches quote IDApTIK source, which is under a different licence
+  from this repository, so they are not copied here. Their checksums are
+  in `probes/blind-faults/SHA256SUMS`. The patches themselves are kept in
+  IDApTIK, `docs/verification/zigzag-blind-faults/` (draft PR 358 there,
+  not merged when this was written), each under a three-line header that
+  `patch` ignores; the checksums are of the files without that header.
+
+== Next
+
+Not done here; each would be a new pre-registered run.
+
+. An inventory of unowned state and unowned event kinds for the IDApTIK
+  harness, written before any more rules, and then a second blind set to
+  test whether the inventory predicts the misses.
+. A round-trip through bytes for Persistence (B20).
+. One rule of a new shape: something that must eventually happen (B04).
+. A blind set from a human author.
+
+== Correction, added after the tenth run's fault author reported
+
+The fault authors in this run were less blind than this file says above.
+A later author reported that its context carried, without its opening
+anything:
+
+* this repository's `CLAUDE.md`, which names the zigzag method and the
+  proof files here; and
+* a list of short titles from the session that ran these experiments,
+  among them "Clamped-meter invariants", "Cooldown invariants", "Command
+  rules F2 F3" and, by then, "Guard and player rules".
+
+Neither states a rule. The titles do name the areas the rules cover. The
+authors in this run very probably had the titles that existed when they
+wrote. So "written without sight of the rules" is true of the rules'
+content and not of their topics. Which way that moves the counts is not
+known: an author who knows meters, cooldowns and commands are checked
+might avoid those areas or drift toward them. A set from an author with
+no shared context, or from a person, would settle it. The counts above
+stand as measured; what they are evidence of is weaker than stated.
