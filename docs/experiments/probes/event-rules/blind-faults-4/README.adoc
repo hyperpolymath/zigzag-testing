@@ -1,0 +1,36 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= Fourth blind set: what was received, before any fault was run
+
+Committed before any fault of this set was run.
+
+`FAULTS.tsv` is the author's own list. `SHA256SUMS` covers the twenty
+patches and that list. `LABELS.tsv` is the labeller's answer.
+
+Three departures from the pre-registration, known at this point:
+
+* *The patches were rebuilt.* The author's message reached this session
+  with `<`, `>` and `&` escaped, so its diffs could not be saved as sent.
+  Each patch was made again by applying the one edit the diff shows to
+  clean source and taking `git diff`. All twenty hunk positions and
+  changed lines agree with what was sent. The author's own files were
+  not reachable.
+* *The author's build needed a placeholder.* The sparse checkout left
+  out `contracts/`, which the crate reads at compile time. The author
+  reported creating an empty placeholder there to type-check, then
+  removing it, and reported reading no file outside `crates/`. Its
+  starting context held IDApTIK's `CLAUDE.md` and nothing of this
+  repository or the experiment.
+* *The labeller was not the one designed.* A cloud session with no
+  repository was created for it and its start was refused for a session
+  limit. The labels here are from a fresh agent started from this
+  repository's directory instead. It reported using no tool; its context
+  held this repository's `CLAUDE.md`. It could have opened the owner map
+  and reported that it did not. It named E04, E05 and E20 as its least
+  certain. If the cloud session answers later, its labels are reported
+  beside these as a second reader and do not replace them.
+
+* *The designed labeller answered after all.* The cloud session started
+  some minutes after its start was refused and returned its labels once
+  the runs had begun. It had no repository and reported nothing in its
+  context but this task. Its twenty labels are the same as the twenty
+  here. (Added after the runs; the text above was committed before them.)

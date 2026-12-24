@@ -1,0 +1,82 @@
+# One line per fault: runs whose final digest differs; build errors; invariant failures by owner and rule;
+# the triage aggregator's line; and the same with the owner map rotated. Blind set E first, then the fit sets.
+E01 differs=302 err=0 | INVARIANT[Ui]/event:302  | runs=302 lenonly=0 named=none | Security=83 Network=47 Sim=302 Ai=302 Persistence=302 Ui=302  || rot: runs=302 lenonly=0 named=none
+E02 differs=0 err=0 | none | runs=0 lenonly=0 named=none |  || rot: runs=0 lenonly=0 named=none
+E03 differs=257 err=0 | INVARIANT[Network]/cd:257  | runs=257 lenonly=0 named=Network | Network=257  || rot: runs=257 lenonly=0 named=Sim
+E04 differs=0 err=0 | none | runs=0 lenonly=0 named=none |  || rot: runs=0 lenonly=0 named=none
+E05 differs=245 err=0 | none | runs=245 lenonly=0 named=Network | Network=245  || rot: runs=245 lenonly=0 named=Sim
+E06 differs=2207 err=0 | INVARIANT[Network]/cd:2207  | runs=2207 lenonly=0 named=Network | Security=1 Network=2207 Ui=1  || rot: runs=2207 lenonly=0 named=Sim
+E07 differs=2207 err=0 | INVARIANT[Network]/meter:1758  | runs=2207 lenonly=0 named=Network | Network=2207  || rot: runs=2207 lenonly=0 named=Sim
+E08 differs=4 err=0 | none | runs=61 lenonly=0 named=Sim+Ui | Sim=61 Ui=61  || rot: runs=61 lenonly=0 named=Security+Ai
+E09 differs=2149 err=0 | none | runs=2207 lenonly=0 named=Sim | Sim=2207  || rot: runs=2207 lenonly=0 named=Ai
+E10 differs=4 err=0 | none | runs=51 lenonly=0 named=Sim | Sim=51  || rot: runs=51 lenonly=0 named=Ai
+E11 differs=0 err=0 | none | runs=0 lenonly=0 named=none |  || rot: runs=0 lenonly=0 named=none
+E12 differs=0 err=0 | none | runs=0 lenonly=0 named=none |  || rot: runs=0 lenonly=0 named=none
+E13 differs=0 err=0 | none | runs=0 lenonly=0 named=none |  || rot: runs=0 lenonly=0 named=none
+E14 differs=0 err=0 | none | runs=0 lenonly=0 named=none |  || rot: runs=0 lenonly=0 named=none
+E15 differs=1474 err=0 | none | runs=1538 lenonly=0 named=Ai | Network=1 Ai=1538  || rot: runs=1538 lenonly=0 named=Persistence
+E16 differs=63 err=0 | none | runs=64 lenonly=0 named=Ai | Ai=64  || rot: runs=64 lenonly=0 named=Persistence
+E17 differs=42 err=0 | none | runs=46 lenonly=0 named=Ai | Ai=46  || rot: runs=46 lenonly=0 named=Persistence
+E18 differs=0 err=0 | none | runs=64 lenonly=0 named=Ai | Ai=64  || rot: runs=64 lenonly=0 named=Persistence
+E19 differs=975 err=0 | INVARIANT[Persistence]/state:975  | runs=834 lenonly=834 named=none |  || rot: runs=834 lenonly=834 named=none
+E20 differs=0 err=0 | none | runs=0 lenonly=0 named=none |  || rot: runs=0 lenonly=0 named=none
+B01 differs=1166 err=0 | INVARIANT[Ui]/event:1166  | runs=1166 lenonly=0 named=Ui | Ui=1166  || rot: runs=1166 lenonly=0 named=Security
+B02 differs=2143 err=0 | none | runs=2207 lenonly=0 named=Persistence | Persistence=2207  || rot: runs=2207 lenonly=0 named=Ui
+B03 differs=913 err=0 | none | runs=975 lenonly=0 named=Security | Security=975 Ai=806  || rot: runs=975 lenonly=0 named=Network
+B04 differs=2 err=0 | none | runs=2 lenonly=0 named=Security+Ai | Security=2 Ai=2  || rot: runs=2 lenonly=0 named=Network+Persistence
+B05 differs=79 err=0 | INVARIANT[Network]/event:79  | runs=79 lenonly=0 named=none | Security=79 Network=79 Ai=62 Ui=79  || rot: runs=79 lenonly=0 named=none
+B06 differs=257 err=0 | INVARIANT[Network]/cd:257  | runs=257 lenonly=0 named=Network | Network=257  || rot: runs=257 lenonly=0 named=Sim
+B07 differs=0 err=0 | none | runs=0 lenonly=0 named=none |  || rot: runs=0 lenonly=0 named=none
+B08 differs=44 err=0 | none | runs=60 lenonly=0 named=Ai | Ai=60  || rot: runs=60 lenonly=0 named=Persistence
+B09 differs=197 err=0 | none | runs=245 lenonly=0 named=Security | Security=245  || rot: runs=245 lenonly=0 named=Network
+B10 differs=0 err=0 | none | runs=0 lenonly=0 named=none |  || rot: runs=0 lenonly=0 named=none
+B11 differs=913 err=0 | none | runs=973 lenonly=0 named=Ai | Network=1 Ai=973  || rot: runs=973 lenonly=0 named=Persistence
+B12 differs=1048 err=0 | none | runs=1112 lenonly=0 named=Security | Security=1112 Ai=782  || rot: runs=1112 lenonly=0 named=Network
+B13 differs=0 err=0 | none | runs=0 lenonly=0 named=none |  || rot: runs=0 lenonly=0 named=none
+B14 differs=61 err=0 | INVARIANT[Sim]/body:61  | runs=61 lenonly=0 named=Sim | Sim=61  || rot: runs=61 lenonly=0 named=Ai
+B15 differs=51 err=0 | INVARIANT[Sim]/body:51  | runs=51 lenonly=0 named=Sim | Security=12 Network=50 Sim=51 Ai=43  || rot: runs=51 lenonly=0 named=Ai
+B16 differs=974 err=0 | INVARIANT[Ai]/body:974  | runs=974 lenonly=0 named=Ai | Ai=974  || rot: runs=974 lenonly=0 named=Persistence
+B17 differs=975 err=0 | INVARIANT[Ai]/body:975  | runs=975 lenonly=0 named=Ai | Ai=975  || rot: runs=975 lenonly=0 named=Persistence
+B18 differs=2207 err=0 | INVARIANT[Persistence]/state:2207  | runs=2159 lenonly=2159 named=none |  || rot: runs=2159 lenonly=2159 named=none
+B19 differs=218 err=0 | INVARIANT[Ui]/event:218  | runs=1166 lenonly=0 named=Ui | Ui=1166  || rot: runs=1166 lenonly=0 named=Security
+B20 differs=2403 err=0 | none | runs=2467 lenonly=0 named=Network | Network=2124 Persistence=343  || rot: runs=2467 lenonly=0 named=Sim
+C01 differs=1166 err=0 | INVARIANT[Ui]/body:61 INVARIANT[Ui]/state:1105  | runs=1166 lenonly=0 named=none | Security=295 Network=69 Sim=1166 Ai=1166 Persistence=1166  || rot: runs=1166 lenonly=0 named=none
+C02 differs=975 err=0 | none | runs=975 lenonly=0 named=Ai | Ai=975  || rot: runs=975 lenonly=0 named=Persistence
+C03 differs=257 err=0 | INVARIANT[Network]/meter:257  | runs=257 lenonly=0 named=Network | Network=257  || rot: runs=257 lenonly=0 named=Sim
+C04 differs=770 err=0 | none | runs=770 lenonly=0 named=Network | Network=770  || rot: runs=770 lenonly=0 named=Sim
+C05 differs=973 err=0 | none |  || rot: 
+C06 differs=0 err=0 | none |  || rot: 
+C07 differs=2 err=0 | none |  || rot: 
+C08 differs=0 err=0 | none |  || rot: 
+C09 differs=909 err=0 | INVARIANT[Ui]/event:245  |  || rot: 
+C10 differs=973 err=0 | INVARIANT[Persistence]/state:973  |  || rot: 
+C11 differs=9 err=0 | none |  || rot: 
+C12 differs=754 err=0 | INVARIANT[Security]/meter:754  |  || rot: 
+C13 differs=2207 err=0 | INVARIANT[Sim]/body:2207  |  || rot: 
+C14 differs=933 err=0 | none |  || rot: 
+C15 differs=0 err=0 | none |  || rot: 
+C16 differs=0 err=0 | none |  || rot: 
+C17 differs=0 err=0 | none |  || rot: 
+C18 differs=1807 err=0 | none |  || rot: 
+C19 differs=974 err=0 | none |  || rot: 
+C20 differs=2207 err=0 | none |  || rot: 
+D01 differs=1166 err=0 | INVARIANT[Ui]/event:1166  |  || rot: 
+D02 differs=2 err=0 | INVARIANT[Ai]/event:2  |  || rot: 
+D03 differs=249 err=0 | INVARIANT[Ai]/command:249  |  || rot: 
+D04 differs=79 err=0 | INVARIANT[Network]/event:79  |  || rot: 
+D05 differs=177 err=0 | none |  || rot: 
+D06 differs=0 err=0 | none |  || rot: 
+D07 differs=973 err=0 | INVARIANT[Network]/event:971  |  || rot: 
+D08 differs=198 err=0 | none |  || rot: 
+D09 differs=0 err=0 | none |  || rot: 
+D10 differs=944 err=0 | none |  || rot: 
+D11 differs=0 err=0 | none |  || rot: 
+D12 differs=2467 err=0 | INVARIANT[Persistence]/state:2467  |  || rot: 
+D13 differs=39 err=0 | none |  || rot: 
+D14 differs=0 err=0 | none |  || rot: 
+D15 differs=0 err=0 | none |  || rot: 
+D16 differs=975 err=0 | INVARIANT[Ai]/event:975  |  || rot: 
+D17 differs=2467 err=0 | INVARIANT[Persistence]/event:2467  |  || rot: 
+D18 differs=0 err=0 | none |  || rot: 
+D19 differs=2 err=0 | none |  || rot: 
+D20 differs=2106 err=0 | INVARIANT[Persistence]/state:2106  |  || rot: 

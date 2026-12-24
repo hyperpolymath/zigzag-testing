@@ -1,0 +1,79 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3: what four blind fault sets showed
+
+A summary of the eighth to eleventh runs. It adds no result. Each number
+is from the run named, where the method, the criteria set in advance and
+the limits are given in full. Every statement here is a checked run on
+one system (IDApTIK's zigzag harness); none is proved.
+
+== The numbers
+
+A *live* fault changes some run. *Differs* means the changed build's
+runs differ from the unchanged build's. *Flagged* means an invariant
+owned by an aspect fails, so the failure names an owner.
+
+[cols="2,1,1,2,3",options="header"]
+|===
+| Set (run) | Live | Flagged | Line set in advance | Flagged by rules added for that run
+| First (link:E3-blind-faults.adoc[eighth]) | 16 | 4 | half: fail | not applicable
+| Second (link:E3-ownership-inventory.adoc[ninth]) | 17 | 4 | a predictor, not a rate: fail | not applicable
+| Third (link:E3-body-rules.adoc[tenth]) | 14 | 3 | two in five: fail | 0, from six body rules
+| Fourth (link:E3-event-rules.adoc[eleventh]) | 12 | 5 | two in five: pass, at the line | 0, from nine event rules
+|===
+
+Together 16 of 59. Every live fault differs, by definition; about a
+quarter are flagged.
+
+== Three findings
+
+Rules written by reading the code do not carry over.:: Fifteen rules
+  were added in the tenth and eleventh runs, each stated as a general
+  law of one tick. On faults their author had already seen they added
+  six and then eight flags. On faults he had not seen they added none,
+  twice. A score on seen faults overstates, and by this much.
+The oldest rules do carry over.:: Every flag on the fourth set comes
+  from a rule about a clamped meter, a cooldown, the pause command or
+  the snapshot round trip. Those rules were written before any blind
+  set existed.
+An owner can be named without a rule.:: Given an unchanged build to
+  compare with and one owning aspect for each column of state and each
+  kind of event, the aspect owning the columns that differ first agreed
+  with an independent reader on 10 of 12 unseen faults (chance: one in
+  six; with the owner map rotated: 0 of 12). The two it could not answer
+  were both flagged by a rule. One set of twelve.
+
+== What follows for the method
+
+* "Differs" is the detector. In a setting with a previous version to
+  compare against, twin divergence finds every fault a run can show.
+* Ownership is triage: it says whom to tell. Owned invariants give that
+  for about a quarter of faults, with certainty when they fire. First
+  divergence gave it for most of the rest in the one test made.
+* An inventory of what is owned predicted little (ninth run), and
+  adding rules to fill it did not help (tenth, eleventh). The inventory
+  is honest bookkeeping, not a route to coverage.
+
+== What is not known
+
+* Whether any of this holds on a second system. E1 is still the only
+  other one touched.
+* Whether the triage result survives a second set, labels from a person
+  or another model family, or an owner map written by someone else.
+* Whether rules derived some other way (from a specification, from
+  properties stated before the code, from a proof obligation) carry
+  over where rules read off the code did not. Nothing here tests that.
+* All four authors and both labellers are models of one family. The
+  first three authors were less blind than intended; each write-up says
+  how.
+
+== Proposed next step
+
+Stop adding rules to this harness. Test the triage alone on a fifth
+blind set, with the tie-break stated in the eleventh run's write-up, and
+with labels that do not come from this model family. If it holds, the
+thing to prove is small and already half done: `ZigzagTrace` has the
+trace model, and "the first differing step of two runs lies in the
+footprint of the changed aspect" is a statement about it that Agda can
+check for the model, leaving only the footprint map as an assumption
+about the system. That is a conjecture about what is provable, not a
+result.
