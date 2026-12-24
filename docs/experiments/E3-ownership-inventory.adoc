@@ -317,3 +317,36 @@ known: an author who knows meters, cooldowns and commands are checked
 might avoid those areas or drift toward them. A set from an author with
 no shared context, or from a person, would settle it. The counts above
 stand as measured; what they are evidence of is weaker than stated.
+
+== Correction to the probe, added after review
+
+A review of the probe found three faults in it. They are fixed in
+`probes/idaptik_e3_inventory_probe.rs` and
+`probes/idaptik_e3_inventory_agg.sh`. The run above used the forms
+before the fixes.
+
+* The seed column was encoded with its low bit forced to one, so seeds
+  0 and 1 compared equal.
+* The paused column read the live run's flag and not the flag recorded
+  in the snapshot.
+* The aggregator counted every outcome other than `ok` as flagged, so a
+  crash would have counted as an invariant failure.
+
+To see whether any reported number depended on them, both fault sets
+were run again under the old probe and under the fixed one (harness at
+IDApTIK `acb89ed`, forty faults, each probe).
+
+* The old probe, run again, gives the same line as reported for every
+  fault of the second set (20 of 20).
+* Old against fixed, over both sets: one line of forty differs. It is
+  B19, in the first set, where the snapshot records the run as not
+  paused. Under the fixed probe it differs on 1166 runs where the old
+  probe saw 218, and its first difference is no longer at a restore, so
+  the predictor's reason changes from "first difference at a snapshot
+  step" to "first difference in an exact row". The prediction (flagged)
+  and the outcome (flagged) are the same.
+* No fault crashed under either probe, so the third fix changes nothing.
+
+So I1 and I2, which were scored on the second set, are unchanged, and no
+count in the results above changes. B19's line in the retrospective
+table would now read differently, as described.
