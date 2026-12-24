@@ -329,7 +329,7 @@ six.
 On the first three sets the event rules newly flag eight faults: B01,
 C09, D01, D02, D04, D07, D16 and D17. I predicted seven of them and not
 C09 (a restore that sends the opening events again, caught by E2 when
-the restored run is paused). With the event rules switched off, no rule
+the tick after the restore ends paused). With the event rules switched off, no rule
 flags C09. Flagged under this harness: first set 9 of 17 live, second
 6 of 15, third 9 of 14.
 
