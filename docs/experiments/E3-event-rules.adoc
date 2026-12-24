@@ -1,0 +1,208 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (eleventh run): event rules, and naming an owner from where a run first differs
+
+Status of this file: the design, the rules, the owner map, both briefs,
+the criteria and the predictions below were written and committed
+*before* the rules were implemented, the fourth fault set was written, or
+anything was run. Results are added underneath in a later commit.
+
+== Why
+
+Three blind fault sets gave the same answer: owned invariants flag about
+a quarter of the faults that change some run (4 of 16, 4 of 17, 3 of 14;
+11 of 47), and the share did not move when rules were added. The tenth
+run's misses were read, after the fact, as mostly wrong *events* with
+the state right (6 of 11). That reading is a conjecture. This run tests
+it, and tests a second idea beside it.
+
+Arm 1, rules:: Nine general rules about events. Tested on a fourth blind
+  set.
+Arm 2, triage:: No new rule. Every column of the inventory (each state
+  field, each event kind) is given one owning aspect. When a changed
+  build first differs from the unchanged one, the owners of the columns
+  that differ are named. Twin divergence already finds every live fault;
+  the question is whether it can also say whose it is.
+
+The trap is the same as before. I have seen all sixty earlier faults,
+and several rules below would catch some of them. *Scores on the first
+three sets are a fit and are not evidence.* The owner map was written
+knowing those faults too. Only the fourth set counts.
+
+== Arm 1: the rules
+
+Each is stated from what the simulation's code does in one tick. A tick
+has the commands given to it, the events it emits, and the state before
+and after. In every run of this harness a tick has at most one command.
+
+E1, the run announces itself (Persistence):: A run's first two events
+  are `RunStarted` then `SeedAnnounced`. Both carry the run's seed.
+  `RunStarted` carries the configured difficulty and reduced-motion
+  setting, and says `outside` exactly when the floor has an exterior.
+E2, a paused run answers and does nothing else (Ui):: In a tick after
+  which the run is paused, the events are only `Paused`, `Resumed` and
+  `HackerInputPaused`, and the `HackerInputPaused` events name exactly
+  the tick's commands that are hacker inputs, in order.
+E3, pause events chain (Ui):: The tick's `Paused` and `Resumed` events,
+  read as links, run from the paused flag before to the flag after, and
+  no link goes from a value to itself.
+E4, a denial names the gate that closed (Network):: In a tick whose one
+  command is an uplink of some kind, on a run neither paused nor ended:
+  every `UplinkAction` and `UplinkDenied` names that kind; an
+  `UplinkAction` needs the kind's cooldown at zero and bandwidth at
+  least its cost before the tick; a denial for `Cooldown` needs the
+  cooldown above zero; for `Bandwidth`, the cooldown at zero and
+  bandwidth below cost; for `NoRoute`, the cooldown at zero and
+  bandwidth at least cost; for `VacuumFallen`, the vacuum kind and an
+  `UplinkAction` in the same tick.
+E5, a pivot reports the session (Network):: The last `PivotOpened` or
+  `PivotClosed` of a tick carries the hacker's hop count after the tick.
+E6, objectives are announced when they change, and as they are (Ai)::
+  If the objective ledger is the same before and after a tick, the tick
+  has no `ObjectivesUpdated`. If it differs, the tick has one, and the
+  last carries the ledger after.
+E7, the end is announced once and nothing follows (Ui):: A tick in
+  which the run becomes ended has exactly one `RunEnded` and exactly one
+  `PhaseChanged` to the result phase. A tick in which it does not has
+  neither. A tick that starts ended emits nothing but `Paused`,
+  `Resumed` and `HackerInputPaused`.
+E8, an alarm event flips the alarm (Security):: Each `AlarmChanged`
+  reports the opposite of what that alarm was; after the tick the set of
+  alarms sounding, as followed through the events, is the set the state
+  holds.
+E9, a crisis names its cause (Ai):: `CrisisBegan` and the
+  `PhaseChanged` into crisis in the same tick carry the same reason. A
+  reason of `Usb` needs a `UsbTaken` in the tick; `Test` needs the
+  force-crisis command; `Timer` needs neither, and the quiet time
+  remaining after the tick at zero.
+
+A tick containing a restart is exempt from E2 to E9; the events after
+the `Restarted` are held to E1.
+
+Stated in Idris 2 beside the other rules, with fixtures, and mirrored in
+the Rust harness. The inventory rows the rules touch are updated in the
+same change.
+
+What these do not cover, known now: fifty-odd event kinds (doors, lifts,
+the note, the USB stick, the vacuum, the mole, signal and power wiring,
+feeds, the guard's beliefs and reports, hints), every payload not named
+above, and whether an event that should have been sent was sent, except
+for E2, E6 and E7.
+
+== Arm 2: the owner map and the attribution
+
+`probes/event-rules/OWNERS.tsv`, committed with this file, gives one of
+the six aspects for each of the 124 columns of IDApTIK's inventory.
+
+For a changed build, the ninth run's trace probe (with its three fixes)
+gives, for each run that differs, the columns that differ at the first
+step where anything differs. Then:
+
+* a run whose first difference is at a snapshot-and-restore step names
+  Persistence;
+* any other run names the owners of its first-differing columns;
+* the fault's *named owner* is the aspect named by the most runs; a tie
+  names all tied aspects, and a tie of more than two counts as no
+  answer;
+* a fault whose runs differ only in length has no answer.
+
+The truth to compare against is not mine. After the fourth set is
+written and *before any fault is run*, a separate labeller is given the
+author's twenty one-line descriptions and the six definitions below, and
+returns one aspect for each. It is given nothing else.
+
+----
+Security: the alert level, cameras, alarms, gates, lights, hazards of
+  the building's infrastructure.
+Network: the hacker's bandwidth, uplink actions and their cooldowns,
+  pivots and sessions, net hacks, signal and power wiring, camera feeds.
+Sim: the clock, the player's body and movement, doors, lifts, the
+  vacuum, the note, the USB stick, the chute, the mole.
+Ai: the guard, the phase of the run and the crisis, support and
+  isolation, objectives.
+Persistence: the seed, the random stream, the tick counter, the
+  configuration, snapshot and restore.
+Ui: pause and resume, notices to the players, the end of the run and its
+  result, hints.
+----
+
+== The fourth blind set
+
+Earlier authors were started from this repository's directory and had
+its `CLAUDE.md` and the starting session's chapter titles in context.
+This time the author is a separate cloud session, created with:
+
+* IDApTIK at `f4fa44eb87caa1026f11a2545a76f52f8a48ec39` (the simulation
+  source is byte-identical to `058d03b`, which the earlier sets used);
+* a sparse checkout holding `crates/idaptik-core/src`, `benches` and
+  `examples`, the other workspace crates, and `vendor`. The harness
+  (`crates/idaptik-core/tests`), the Idris model (`verification`),
+  `docs`, `wiki` and `config` are not in its checkout;
+* no file of this repository, and no title from this session.
+
+Its brief is the eighth run's brief with point 7 of the ninth, changed
+only where the delivery differs: the copy is its working directory,
+`USED.tsv` (all sixty earlier faults) is pasted into the brief, the
+faults are named `E01` to `E20`, and it returns the patches and
+`FAULTS.tsv` as text in a message. It is also told not to change its
+checkout's sparse settings and not to open `crates/idaptik-core/tests`.
+
+Known leaks that remain: IDApTIK's own root files are in the checkout
+(`AGENTS.md`, `README.md`, `CLAUDE.md`), and one file there,
+`crates/CREUSOT-CLASSIFICATION.tsv`, contains the word "zigzag". None
+states a rule. The author is a model of the same family.
+
+If the cloud session cannot be created or cannot build the crate, the
+fallback is an author started as before, and the results say so first.
+
+== Criteria
+
+K1, no false alarm:: On unchanged code no new rule fails on the 2401
+  sequences, the 64 routes or the two long runs. *Fail:* any failure,
+  reported with its count before any rule is changed; a change is
+  labelled as made after seeing results.
+K2, the blind test of the rules:: Of the fourth set's live,
+  non-crashing faults, at least two in five are flagged by an owned
+  invariant. *Fail:* fewer. Reported beside it: how many are flagged by
+  one of the nine new rules.
+K3, evaluable:: At least 8 of the fourth set are live. Otherwise K2 and
+  T1 are not evaluable.
+K4, the fit (not evidence):: The first three sets are rerun and the
+  newly flagged faults listed.
+K5, the mirror:: Idris 2 builds with `--total`; fixtures hold by `Refl`;
+  the Rust mirror agrees; a wrong fixture is rejected by both.
+T1, the blind test of the triage:: For at least half of the fourth
+  set's live faults, the named owner includes the labeller's aspect.
+  *Fail:* fewer. Six aspects, so a guess is right one time in six.
+T2, the triage can fail:: The same attribution with the owner map
+  rotated one place (each aspect replaced by the next in the list above)
+  scores lower than the real map. *Fail:* it scores as high or higher.
+T3, the labels are usable:: The labeller returns exactly one of the six
+  aspects for each of the twenty. Otherwise T1 is not evaluable.
+
+Flags are attributed by the first rule that fires. A fault counts as
+flagged only by an invariant failure, not by a crash.
+
+== Predictions
+
+* K1: I expect at least one rule to fail on unchanged code. E7's "a tick
+  that starts ended emits nothing" and E5 are the likeliest: I have not
+  traced every system that runs after the end, or every way a session
+  closes.
+* K2: a fail is more likely than a pass. The rules cover about fourteen
+  of sixty-nine event kinds. My guess is four or five of about fifteen.
+* K4: on the earlier sets I expect D01, D02, D04, D07, D16 and D17 to
+  become flagged, and B01 if its change is to pause events.
+* T1: uncertain; a pass is more likely than for K2. First differences
+  often show in a shared meter (alert, bandwidth) before they show where
+  the fault is, which would name the wrong owner.
+
+== Limits known in advance
+
+* One system. Four sets of twenty, from one model family.
+* The labeller's aspect is one reader's judgement of a one-line
+  description. It is independent of me and of the results; it is not
+  ground truth.
+* Arm 2 needs an unchanged build to compare against. It is a triage of a
+  difference already found, not a way to find one.
+* The author's blindness is better enforced than before and still not
+  proved.
