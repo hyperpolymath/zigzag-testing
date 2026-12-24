@@ -206,3 +206,186 @@ flagged only by an invariant failure, not by a crash.
   difference already found, not a way to find one.
 * The author's blindness is better enforced than before and still not
   proved.
+
+== Results
+
+Added after the runs. Nothing above this heading was changed. Everything
+here is a checked run, not a proof.
+
+*K2 passes, at the line, and not because of the new rules.* Of the
+fourth set's 12 live faults, 5 are flagged; the line was two in five,
+which is 4.8. Four of the five are flagged by rules from earlier runs.
+The fifth is flagged by a new event rule, and with the event rules
+switched off an earlier rule flags it on the same 302 runs. *The nine
+event rules add nothing on this set.*
+
+*T1 passes clearly.* The triage names the labeller's aspect for 10 of
+the 12.
+
+=== Departures from the design above
+
+* *The patches were rebuilt* from the edits the author sent, because its
+  message arrived with characters escaped. All twenty hunk positions and
+  changed lines agree with what was sent.
+* *The author's build needed a placeholder* for one file its sparse
+  checkout left out. It reported reading nothing outside `crates/`, and
+  that its starting context held IDApTIK's `CLAUDE.md` and nothing of
+  this repository or the experiment.
+* *Two labellers, not one.* The cloud labeller's start was refused for a
+  session limit, so a fresh agent started from this repository labelled
+  the set before any fault was run. The cloud labeller then started and
+  answered after the runs had begun. It had no repository. The two sets
+  of twenty labels are identical, so T1 is the same under either.
+* *One sentence above is wrong.* "In every run of this harness a tick
+  has at most one command" is false: the long walk gives up to three.
+  No rule depended on it; E4 is stated on ticks whose one command is an
+  uplink.
+* *"Live" is the tenth run's meaning:* some run's final digest differs.
+  The design did not say. One fault (E18) changes a field mid-run on 64
+  routes and no final digest, and counts as not live.
+
+These are recorded with the set in `probes/event-rules/blind-faults-4/`.
+
+=== What was run
+
+IDApTIK `f4fa44e` with the event rules added (draft PR there), probe in
+`probes/event-rules/idaptik_e3_event_probe.rs`, 2467 runs per build.
+No build of any set crashed. Per-fault lines are in
+`probes/event-rules/RESULTS.txt`.
+
+=== K1, no false alarm: passes
+
+On unchanged code 0 of 2467 runs fail any rule; a second run gave the
+same lines and no trace difference. My prediction of a false alarm was
+wrong, for the second run in a row.
+
+Reach on unchanged code. Three parts of the rules are never exercised:
+no run sounds an alarm (E8), no run takes the USB stick in the quiet
+phase (E9's `Usb` clause), and no run takes a tick after it has ended
+(E7's last clause). Those parts are held by fixtures only.
+
+[cols="3,1,1,1,1"]
+|===
+| Counted | Sequences | Routes | Long run | Long walk
+
+| run openings held to E1 | 2401 | 64 | 1 | 1
+| ticks ending paused | 2582 | 414 | 0 | 0
+| pause events | 1372 | 414 | 0 | 0
+| refused-input notices | 484 | 0 | 0 | 0
+| ticks whose one command is an uplink | 1130 | 6307 | 1723 | 0
+| uplinks accepted | 196 | 165 | 7 | 0
+| denials sent | 758 | 273 | 24 | 0
+| ticks with a pivot event | 911 | 60 | 0 | 0
+| objective-ledger changes | 911 | 62 | 1 | 1
+| endings | 0 | 40 | 1 | 1
+| ticks starting ended | 0 | 0 | 0 | 0
+| alarm events | 0 | 0 | 0 | 0
+| crises: timer / USB / forced | 0 / 0 / 911 | 0 / 0 / 62 | 1 / 0 / 0 | 1 / 0 / 0
+|===
+
+=== K3, evaluable: passes
+
+12 of 20 are live (criterion: 8). Not live: E02, E04, E11, E12, E13,
+E14, E18, E20.
+
+=== K2 and T1, fault by fault
+
+[cols="1,4,1,2,2,2"]
+|===
+| Fault | What it changes | Runs differing | Flagged by | Labelled | Triage names
+
+| E01 | a resume leaves the run paused | 302 | Ui, event rule (and Ui, pause rule, with it off) | Ui | no answer (four-way tie)
+| E03 | an accepted uplink sends no event | 257 | Network, cooldown rule | Network | Network
+| E05 | camera ping reports the wrong room flag | 245 | none | Network | Network
+| E06 | cooldowns never run down | 2207 | Network, cooldown rule | Network | Network
+| E07 | bandwidth drains instead of regenerating | 2207 | Network, meter rule | Network | Network
+| E08 | jump allowed only in the air | 4 | none | Sim | Sim and Ui (tie)
+| E09 | player noise climbs | 2149 | none | Sim | Sim
+| E10 | wrong velocity zeroed at a door | 4 | none | Sim | Sim
+| E15 | support jumps to its target | 1474 | none | Ai | Ai
+| E16 | a stunned guard still acts | 63 | none | Ai | Ai
+| E17 | the guard leaves shock at once | 42 | none | Ai | Ai
+| E19 | restore loses the objective ledger | 975 | Persistence, round trip | Persistence | no answer (run stops before a column differs)
+|===
+
+K2:: 5 of 12 flagged (E01, E03, E06, E07, E19). Pass: 4.8 were needed.
+  By a new rule alone: 0.
+T1:: 10 of 12. Pass: 6 were needed. The two without an answer are E01
+  and E19.
+T2:: With the owner map rotated the triage names the labelled aspect for
+  0 of 12. Pass: the check can fail.
+T3:: Twenty labels, each one of the six, from each labeller. Pass.
+
+How much the K2 pass says: the three earlier sets gave 11 of 47. If
+that were the true rate, 5 or more of 12 would turn up about one time in
+eight (0.126). So this set does not show the rate has moved. It differs
+from the earlier sets in its author's choices: three of its five
+flagged faults are in meters and cooldowns, where the older rules are
+strongest, and it has one wrong-event fault where the tenth set had
+six.
+
+=== K4, the fit (not evidence)
+
+On the first three sets the event rules newly flag eight faults: B01,
+C09, D01, D02, D04, D07, D16 and D17. I predicted seven of them and not
+C09 (a restore that sends the opening events again, caught by E2 when
+the restored run is paused). With the event rules switched off, no rule
+flags C09. Flagged under this harness: first set 9 of 17 live, second
+6 of 15, third 9 of 14.
+
+So the pattern of the tenth run repeats exactly: eight new flags on
+faults I had seen, none on faults I had not.
+
+=== K5, the mirror: passes
+
+Idris 2 builds with `--total`; 39 new fixtures (119 in all) hold by
+`Refl`; the Rust mirror agrees on the 39; a wrong fixture is rejected by
+the Idris build; `a_misreported_pivot_names_its_owner` shows two rules
+fail on a real tick when the report is altered. 28 harness tests pass.
+
+=== Reading the two arms together (after the fact)
+
+These observations were made after seeing the results. They are
+readings, not tests.
+
+* For every one of the five faults a rule flags, the rule's owner is the
+  labelled aspect.
+* The two faults the triage cannot answer are both flagged by a rule,
+  with the labelled owner. Between the two arms all 12 live faults get
+  the labelled aspect. That was not a criterion and may not hold on
+  another set.
+* The triage fails where a run is stopped by an invariant before any
+  column differs (E19), and where the first difference is spread over
+  many columns at once (E01, where a pause that will not lift freezes
+  everything). In both cases a rule is the better witness.
+* The triage needs no rule. It needs an unchanged build to compare
+  with, and an owner for each column, which here was one person's
+  table written in an hour.
+
+=== What this does and does not show
+
+* Four runs now say the same thing about rules written by reading the
+  code: they catch the faults their author has seen and add little or
+  nothing on faults he has not. Eight, six and nine rules in three runs;
+  new flags on unseen faults: none in the tenth run, none here.
+* The older, simpler rules (meters, cooldowns, the pause command, the
+  snapshot round trip) do carry over to unseen faults: they account for
+  every blind-set flag in this run.
+* Naming an owner from where a changed run first differs agreed with an
+  independent reader on 10 of 12 unseen faults, against a chance rate of
+  one in six and a rotated-map control of 0 of 12. This is one set of
+  twelve, from one model family, on one system.
+* It does not show the triage finds faults. It names an owner for a
+  difference something else has already found.
+* It does not show the owner map is right. It shows this map agrees
+  with two readers who were given the same six definitions and returned
+  identical labels; that the definitions were mine is a limit.
+
+=== Next step
+
+A fifth blind set to test T1 alone, with the labels taken from a person
+or from a model of another family, and with the two no-answer cases
+handled by a rule stated now: if a run is stopped by an owned invariant,
+name that invariant's owner. Stated here so that it is on record before
+any such set exists. Rule-writing against this system should stop until
+there is a way to write rules that is not reading the code.

@@ -28,3 +28,9 @@ Three departures from the pre-registration, known at this point:
   and reported that it did not. It named E04, E05 and E20 as its least
   certain. If the cloud session answers later, its labels are reported
   beside these as a second reader and do not replace them.
+
+* *The designed labeller answered after all.* The cloud session started
+  some minutes after its start was refused and returned its labels once
+  the runs had begun. It had no repository and reported nothing in its
+  context but this task. Its twenty labels are the same as the twenty
+  here. (Added after the runs; the text above was committed before them.)
