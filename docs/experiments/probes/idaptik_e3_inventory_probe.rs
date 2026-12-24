@@ -4,6 +4,10 @@
 // e9_step(r) as the first line of assert_invariants, and e9_mark_snap() after
 // each restore of the live run. E9_RECORD=<file> records the unchanged trace;
 // E9_BASE=<file> compares against it.
+// Three fixes were made after the run was reported (see the correction at the
+// end of the write-up): the seed column keeps its low bit, the paused column
+// reads the snapshot's own flag, and the aggregator counts a crash apart from
+// an invariant failure. The run as reported used the forms before the fixes.
 // ---- E3 ninth run: probe (scratch copy only; not part of IDApTIK) ----
 // Records, per run and per step, a hash of every snapshot field and of the
 // events of every kind emitted in the step; in compare mode reports which
@@ -117,9 +121,9 @@ fn e9_step(r: &Runner) {
                     "definition" => e.slow[1],
                     "format" => e.slow[2],
                     "validation" => e.slow[3],
-                    "paused" => u64::from(r.sim.is_paused()) + 2,
+                    "paused" => u64::from(snap.paused) + 2,
                     "rng" => e9_fnv(&serde_json::to_string(&snap.rng).unwrap()),
-                    "seed" => u64::from(snap.seed) | 1,
+                    "seed" => u64::from(snap.seed) + 1,
                     "tick" => snap.tick | (1 << 63),
                     other => panic!("unknown snapshot column {other}"),
                 },
