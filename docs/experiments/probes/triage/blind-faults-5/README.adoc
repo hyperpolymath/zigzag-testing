@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= Fifth blind set: what was received, before any fault was run
+
+`patches/` holds thirty deliberate faults for IDApTIK at `ecd17c1`,
+exactly as their author made them. They are data for an experiment. *Do
+not apply one to a branch that ships.* The text they quote is IDApTIK's
+and is under that project's licence (AGPL-3.0-or-later). `LABELS.tsv` is
+read off the code map by a script.
+
+Departures from the pre-registration, known at this point:
+
+* *Delivery.* The first delivery (one base64 string) arrived with a
+  character altered and did not decode. The author sent the same faults
+  again as plain text with a sha256 for each file. After undoing the
+  escaping of `<`, `>` and `&`, all thirty patches and the list match.
+  They were regenerated with one line of context; the author reports the
+  changes themselves are the same.
+* *The brief.* The descriptions of the eighty used faults were shortened
+  in it. Its text is otherwise the eleventh run's with the changes the
+  design names.
+* *Not only one to three lines.* F08 replaces one line with four.
+
+The author reported that its context held IDApTIK's `CLAUDE.md`, the
+account owner's general preferences and tool lists, and that it opened
+nothing outside the scenario source. It could not say whether
+`crates/idaptik-core/tests` exists: it listed it only to count lines. It
+judged F02, F04, F11, F27 and F28 nearest to used faults.

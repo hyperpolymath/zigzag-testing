@@ -1,0 +1,9 @@
+diff --git a/crates/idaptik-core/src/scenario/agents.rs b/crates/idaptik-core/src/scenario/agents.rs
+index d9ca3ac..6e0c9bb 100644
+--- a/crates/idaptik-core/src/scenario/agents.rs
++++ b/crates/idaptik-core/src/scenario/agents.rs
+@@ -194,3 +194,3 @@ pub fn apply_effects(
+                 events.push(Event::LightsFlickered {
+-                    third_use: state.lights_uses == 3,
++                    third_use: state.lights_uses == 2,
+                 });
