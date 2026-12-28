@@ -178,3 +178,113 @@ working tree for part of that run, because the branch was changed while
 it was going. The blind set's lines are complete and no reported number
 used the missing ones, but the gap was not reported then. It is filled
 here, where all four earlier sets are run again.
+
+== Results
+
+Added after the runs. Nothing above this heading was changed. Everything
+here is a checked run, not a proof.
+
+*The triage passes.* It names the aspect of the changed code for 18 of
+the 23 scored faults (78%; the line was two in three). Always answering
+the commonest label would score 8.
+
+=== Departures from the design above
+
+* *Delivery.* The author's first delivery arrived corrupted and was sent
+  again as plain text; every file matches the author's checksum.
+* *The brief* listed the eighty used faults with shortened descriptions.
+* *F08* replaces one line with four; the brief asked for one to three.
+* *The scoring script* was written after the pre-registration and
+  committed before any blind result. It adds up what the two committed
+  scripts print.
+
+Code map, fault set, labels and scoring script were each committed
+before the step they could have been bent by.
+
+=== The criteria
+
+[cols="3,3,1",options="header"]
+|===
+| Criterion | Result | 
+| U1 at least 12 scored | 23 of 30. Seven are not live: F01, F05, F09, F12, F17, F18, F19. None crashed, none unmapped | pass
+| U2 A hits two in three | 18 of 23; 15.3 needed. Sole hits: 16 | *pass*
+| U3 B hits half | 17 of 23; 11.5 needed. Sole hits: 14 | pass
+| U4 better than not looking | A 18 against 8 for always "Ai"; B 17 against 0 with the map rotated | pass
+| U5 no false alarm | 0 of 2467 unchanged runs fail; no trace difference on a rerun | pass
+|===
+
+By label, A: Ai 6 of 8, Sim 5 of 6, Security 2 of 3, Ui 2 of 3,
+Persistence 2 of 2, Network 1 of 1.
+
+A 95% interval on 18 of 23 is about 58% to 90% (Wilson). So the pass is
+well clear of guessing and not well clear of the two-in-three line: a
+true rate a little under it is not excluded.
+
+The tie-break earned two hits and cost one. It answered F27 and F28,
+where restore breaks the round trip and the run stops before a column
+differs. It lost F04, where a meter rule fired first and outvoted a tie.
+
+=== The five misses
+
+[cols="1,3,1,1,3",options="header"]
+|===
+| Fault | What it changes | Code label | A | What differs first
+| F04 | quiet time computed backwards, so crisis starts at once | Ai | Security | alert, with the phase and the guard
+| F06 | cooldown-denial throttle reversed | Ui | Network | the throttle and the denial event
+| F10 | lights event flags the second use as the third | Security | Network | the lights event, and nothing else
+| F24 | the rescue is not recorded as used | Ai | Ui | run statistics, and nothing else
+| F29 | body-centre offset subtracted when finding a room | Sim | Ai | the guard
+|===
+
+Read after the fact, not tested: these are two kinds of miss.
+
+* F06, F10 and F24: the triage landed on exactly what was changed, and
+  the owner map and the code map give that thing different owners. The
+  mapper had listed the first and third among its own conventions. A
+  user would be sent to the right place under another name.
+* F04 and F29: the symptom shows somewhere else first. A crisis raises
+  alert in the tick it begins; a shared helper is wrong and the guard is
+  who uses it. This is the limit named in the predictions.
+
+=== The rules, for the record
+
+Six of the 23 are stopped by an owned invariant (F02, F03, F04, F15,
+F27, F28), about the same quarter as in earlier sets. "Live" is wider
+here, so the share is not strictly comparable. The event rules fire
+first on F02 and F03. With them switched off, older rules flag both: F03
+on the same 975 runs, F02 on 1166 of 1837. So the nine event rules again
+catch no unseen fault that nothing else catches. In F04 the owner of the
+rule that fired is not the label.
+
+=== The fit (not evidence)
+
+The four earlier sets under the same scripts and code labels: A hits 56
+of 62 scored (B 50 of 62). The owner map's author had seen the first
+three sets when the map was written. The fourth was blind then, and
+under code labels it scores 12 of 13. The twelve of the eleventh run
+become thirteen because "live" is wider here.
+
+This fills the 36 missing values in the eleventh run's results file.
+
+=== What this does and does not show
+
+* Twice now, on faults unseen by the map's author, naming an owner from
+  where a changed build first differs has worked for about four in five:
+  10 of 12 against readers, 18 of 23 against the code.
+* The second time, no reader chose a label. The code map was fixed
+  before the faults existed, by a session that knew of neither the owner
+  map nor the faults.
+* It does not show this works on another system. It does not show an
+  owner map from another author would do as well. Both maps and all the
+  faults come from models of one family, working from the same six
+  definitions.
+* It does not find faults. It needs an unchanged build and a run on
+  which the two differ: 7 of these 30 differed on none.
+
+=== Next step
+
+A second system is now worth more than a sixth set on this one. Before
+that, the cheap improvement is to settle the disagreements between the
+two maps (throttles, the light and camera events, run statistics) by
+decision and not by score. Any change to the owner map makes these
+thirty faults seen, and needs new ones to test it.
