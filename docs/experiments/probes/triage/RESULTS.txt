@@ -1,0 +1,125 @@
+# Twelfth run, one line per fault: fault, code label, answer A, answer B, B with the owner map rotated, votes.
+# Made by score.sh. The blind set F first; then B to E, a fit. This also fills the triage values missing from
+# ../event-rules/RESULTS.txt for C05 to C20 and D01 to D20.
+F01	Ui	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+F02	Ui	Ui	Ui	Security	runs=2467 live=1837 flagged=1837 crash=0 lenonly=0 A=Ui B=Ui | A: Ui=1837 | B: Security=248 Network=66 Sim=949 Ai=949 Persistence=949 Ui=1837 
+F03	Ai	Ai	Ai	Persistence	runs=2467 live=975 flagged=975 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=975 | B: Ai=975 
+F04	Ai	Security	Security+Ai	Network+Persistence	runs=2467 live=1789 flagged=484 crash=0 lenonly=0 A=Security B=Security+Ai | A: Security=1789 Ai=1305 | B: Security=1789 Ai=1789 
+F05	Network	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+F06	Ui	Network	Network	Sim	runs=2467 live=79 flagged=0 crash=0 lenonly=0 A=Network B=Network | A: Network=79 | B: Network=79 
+F07	Security	Security+Ai	Security+Ai	Network+Persistence	runs=2467 live=60 flagged=0 crash=0 lenonly=0 A=Security+Ai B=Security+Ai | A: Security=60 Ai=60 | B: Security=60 Ai=60 
+F08	Network	Network	Network	Sim	runs=2467 live=2467 flagged=0 crash=0 lenonly=0 A=Network B=Network | A: Network=2124 Persistence=343 | B: Network=2124 Persistence=343 
+F09	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+F10	Security	Network	Network	Sim	runs=2467 live=33 flagged=0 crash=0 lenonly=0 A=Network B=Network | A: Network=33 | B: Network=33 
+F11	Security	Security	Security	Network	runs=2467 live=2207 flagged=0 crash=0 lenonly=0 A=Security B=Security | A: Security=2207 | B: Security=2207 
+F12	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+F13	Sim	Sim	Sim	Ai	runs=2467 live=60 flagged=0 crash=0 lenonly=0 A=Sim B=Sim | A: Sim=60 Ai=1 | B: Sim=60 Ai=1 
+F14	Sim	Sim	Sim	Ai	runs=2467 live=61 flagged=0 crash=0 lenonly=0 A=Sim B=Sim | A: Sim=61 Ai=4 | B: Sim=61 Ai=4 
+F15	Sim	Sim	Sim	Ai	runs=2467 live=64 flagged=39 crash=0 lenonly=0 A=Sim B=Sim | A: Sim=64 | B: Security=3 Network=28 Sim=64 Ai=22 
+F16	Sim	Sim+Ui	Sim+Ui	Security+Ai	runs=2467 live=1 flagged=0 crash=0 lenonly=0 A=Sim+Ui B=Sim+Ui | A: Sim=1 Ui=1 | B: Sim=1 Ui=1 
+F17	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+F18	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+F19	Security	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+F20	Ai	Ai	Ai	Persistence	runs=2467 live=973 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Network=1 Ai=973 | B: Network=1 Ai=973 
+F21	Ai	Ai	Ai	Persistence	runs=2467 live=42 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=42 | B: Ai=42 
+F22	Ai	Ai	Ai	Persistence	runs=2467 live=7 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=7 | B: Ai=7 
+F23	Ai	Ai	Ai	Persistence	runs=2467 live=4 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=4 | B: Ai=4 
+F24	Ai	Ui	Ui	Security	runs=2467 live=52 flagged=0 crash=0 lenonly=0 A=Ui B=Ui | A: Ui=52 | B: Ui=52 
+F25	Sim	Sim	Sim	Ai	runs=2467 live=52 flagged=0 crash=0 lenonly=0 A=Sim B=Sim | A: Sim=52 | B: Sim=52 
+F26	Ai	Ai	Ai	Persistence	runs=2467 live=2467 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=2124 Persistence=343 | B: Ai=2124 Persistence=343 
+F27	Persistence	Persistence	none	none	runs=2467 live=1789 flagged=1789 crash=0 lenonly=1742 A=Persistence B=none | A: Persistence=1789 | B: 
+F28	Persistence	Persistence	none	none	runs=2467 live=994 flagged=994 crash=0 lenonly=838 A=Persistence B=none | A: Persistence=994 | B: 
+F29	Sim	Ai	Ai	Persistence	runs=2467 live=961 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Network=1 Ai=960 | B: Network=1 Ai=960 
+F30	Ui	Ui	Ui	Security	runs=2467 live=42 flagged=0 crash=0 lenonly=0 A=Ui B=Ui | A: Ui=42 | B: Ui=42 
+scored=23 A=18 (sole 16) B=17 (sole 14) B-rotated=0 constant=8 (Ai)
+A by label: Persistence 2/2  Security 2/3  Ui 2/3  Network 1/1  Sim 5/6  Ai 6/8  
+not live: F01 F05 F09 F12 F17 F18 F19
+unscored:
+B01	Ui	Ui	Ui	Security	runs=2467 live=1166 flagged=1166 crash=0 lenonly=0 A=Ui B=Ui | A: Ui=1166 | B: Ui=1166 
+B02	Persistence	Persistence	Persistence	Ui	runs=2467 live=2207 flagged=0 crash=0 lenonly=0 A=Persistence B=Persistence | A: Persistence=2207 | B: Persistence=2207 
+B03	Security	Security	Security	Network	runs=2467 live=975 flagged=0 crash=0 lenonly=0 A=Security B=Security | A: Security=975 Ai=806 | B: Security=975 Ai=806 
+B04	Ai	Security+Ai	Security+Ai	Network+Persistence	runs=2467 live=2 flagged=0 crash=0 lenonly=0 A=Security+Ai B=Security+Ai | A: Security=2 Ai=2 | B: Security=2 Ai=2 
+B05	Network	Network	none	none	runs=2467 live=79 flagged=79 crash=0 lenonly=0 A=Network B=none | A: Network=79 | B: Security=79 Network=79 Ai=62 Ui=79 
+B06	Network	Network	Network	Sim	runs=2467 live=257 flagged=257 crash=0 lenonly=0 A=Network B=Network | A: Network=257 | B: Network=257 
+B07	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+B08	Ai	Ai	Ai	Persistence	runs=2467 live=60 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=60 | B: Ai=60 
+B09	Security	Security	Security	Network	runs=2467 live=245 flagged=0 crash=0 lenonly=0 A=Security B=Security | A: Security=245 | B: Security=245 
+B10	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+B11	Ai	Ai	Ai	Persistence	runs=2467 live=973 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Network=1 Ai=973 | B: Network=1 Ai=973 
+B12	Security	Security	Security	Network	runs=2467 live=1112 flagged=0 crash=0 lenonly=0 A=Security B=Security | A: Security=1112 Ai=782 | B: Security=1112 Ai=782 
+B13	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+B14	Sim	Sim	Sim	Ai	runs=2467 live=61 flagged=61 crash=0 lenonly=0 A=Sim B=Sim | A: Sim=61 | B: Sim=61 
+B15	Sim	Sim	Sim	Ai	runs=2467 live=51 flagged=51 crash=0 lenonly=0 A=Sim B=Sim | A: Sim=51 | B: Security=12 Network=50 Sim=51 Ai=43 
+B16	Ai	Ai	Ai	Persistence	runs=2467 live=974 flagged=974 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=974 | B: Ai=974 
+B17	Ai	Ai	Ai	Persistence	runs=2467 live=975 flagged=975 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=975 | B: Ai=975 
+B18	Persistence	Persistence	none	none	runs=2467 live=2207 flagged=2207 crash=0 lenonly=2159 A=Persistence B=none | A: Persistence=2207 | B: 
+B19	Persistence	Ui	Ui	Security	runs=2467 live=1166 flagged=218 crash=0 lenonly=0 A=Ui B=Ui | A: Ui=1166 | B: Ui=1166 
+B20	Network	Network	Network	Sim	runs=2467 live=2467 flagged=0 crash=0 lenonly=0 A=Network B=Network | A: Network=2124 Persistence=343 | B: Network=2124 Persistence=343 
+C01	Ui	Ui	none	none	runs=2467 live=1166 flagged=1166 crash=0 lenonly=0 A=Ui B=none | A: Ui=1166 | B: Security=295 Network=69 Sim=1166 Ai=1166 Persistence=1166 
+C02	Ai	Ai	Ai	Persistence	runs=2467 live=975 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=975 | B: Ai=975 
+C03	Network	Network	Network	Sim	runs=2467 live=257 flagged=257 crash=0 lenonly=0 A=Network B=Network | A: Network=257 | B: Network=257 
+C04	Ui	Network	Network	Sim	runs=2467 live=770 flagged=0 crash=0 lenonly=0 A=Network B=Network | A: Network=770 | B: Network=770 
+C05	Network	Network	Network	Sim	runs=2467 live=973 flagged=0 crash=0 lenonly=0 A=Network B=Network | A: Security=1 Network=973 Ui=1 | B: Security=1 Network=973 Ui=1 
+C06	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+C07	Ai	Ai	Ai	Persistence	runs=2467 live=53 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=53 | B: Ai=53 
+C08	Ai	Ai	Ai	Persistence	runs=2467 live=4 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=4 | B: Ai=4 
+C09	Persistence	Persistence	Persistence	Ui	runs=2467 live=909 flagged=245 crash=0 lenonly=0 A=Persistence B=Persistence | A: Persistence=664 Ui=245 | B: Persistence=909 
+C10	Persistence	Persistence	none	none	runs=2467 live=973 flagged=973 crash=0 lenonly=832 A=Persistence B=none | A: Persistence=973 | B: 
+C11	Security	Security	Security	Network	runs=2467 live=63 flagged=0 crash=0 lenonly=0 A=Security B=Security | A: Security=63 Ai=40 | B: Security=63 Ai=40 
+C12	Security	Security	Security	Network	runs=2467 live=754 flagged=754 crash=0 lenonly=0 A=Security B=Security | A: Security=754 | B: Security=754 
+C13	Sim	Sim	Sim	Ai	runs=2467 live=2207 flagged=2207 crash=0 lenonly=0 A=Sim B=Sim | A: Sim=2207 | B: Sim=2207 
+C14	Sim	Sim	Sim	Ai	runs=2467 live=994 flagged=0 crash=0 lenonly=0 A=Sim B=Sim | A: Sim=994 | B: Sim=994 
+C15	Security	Security	Security	Network	runs=2467 live=60 flagged=0 crash=0 lenonly=0 A=Security B=Security | A: Security=60 | B: Security=60 
+C16	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+C17	Security	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+C18	Ai	Ai	Ai	Persistence	runs=2467 live=1871 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=1871 | B: Ai=1871 
+C19	Ai	Ai	Ai	Persistence	runs=2467 live=974 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=974 | B: Ai=974 
+C20	Ai	Ai	Ai	Persistence	runs=2467 live=2207 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=2207 | B: Ai=2207 
+scored=34 A=32 (sole 31) B=28 (sole 27) B-rotated=0 constant=11 (Ai)
+A by label: Persistence 4/5  Ui 2/3  Security 6/6  Network 5/5  Sim 4/4  Ai 11/11  
+not live: B07 B10 B13 C06 C16 C17
+unscored:
+D01	Ui	Ui	Ui	Security	runs=2467 live=1166 flagged=1166 crash=0 lenonly=0 A=Ui B=Ui | A: Ui=1166 | B: Ui=1166 
+D02	Ai	Ai	Security+Ai	Network+Persistence	runs=2467 live=2 flagged=2 crash=0 lenonly=0 A=Ai B=Security+Ai | A: Ai=2 | B: Security=2 Ai=2 
+D03	Ai	Ai	Ai	Persistence	runs=2467 live=249 flagged=249 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=249 | B: Security=214 Ai=249 
+D04	Ui	Network	Network	Sim	runs=2467 live=79 flagged=79 crash=0 lenonly=0 A=Network B=Network | A: Network=79 | B: Network=79 
+D05	Security	Security	Security	Network	runs=2467 live=257 flagged=0 crash=0 lenonly=0 A=Security B=Security | A: Security=257 Ai=36 | B: Security=257 Ai=36 
+D06	Sim	Ai	Ai	Persistence	runs=2467 live=4 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=4 | B: Ai=4 
+D07	Network	Network	Network	Sim	runs=2467 live=973 flagged=971 crash=0 lenonly=0 A=Network B=Network | A: Network=973 | B: Network=973 
+D08	Network	Network	Network	Sim	runs=2467 live=262 flagged=0 crash=0 lenonly=0 A=Network B=Network | A: Network=262 | B: Network=262 
+D09	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+D10	Sim	Sim	Sim	Ai	runs=2467 live=994 flagged=0 crash=0 lenonly=0 A=Sim B=Sim | A: Sim=994 Ai=178 | B: Sim=994 Ai=178 
+D11	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+D12	Persistence	Persistence	Persistence	Ui	runs=2467 live=2467 flagged=2467 crash=0 lenonly=0 A=Persistence B=Persistence | A: Persistence=2467 | B: Persistence=2467 
+D13	Ai	Ai	Ai	Persistence	runs=2467 live=46 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=46 | B: Ai=46 
+D14	Ai	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+D15	Ui	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+D16	Ai	Ai	Ai	Persistence	runs=2467 live=975 flagged=975 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=975 | B: Ai=975 
+D17	Ui	Persistence	Persistence	Ui	runs=2467 live=2467 flagged=2467 crash=0 lenonly=0 A=Persistence B=Persistence | A: Persistence=2467 | B: Persistence=2467 
+D18	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+D19	Security	Security	Security	Network	runs=2467 live=60 flagged=0 crash=0 lenonly=0 A=Security B=Security | A: Security=60 | B: Security=60 
+D20	Persistence	Persistence	Persistence	Ui	runs=2467 live=2467 flagged=2106 crash=0 lenonly=2106 A=Persistence B=Persistence | A: Persistence=2467 | B: Persistence=361 
+E01	Ui	Ui	none	none	runs=2467 live=302 flagged=302 crash=0 lenonly=0 A=Ui B=none | A: Ui=302 | B: Security=83 Network=47 Sim=302 Ai=302 Persistence=302 Ui=302 
+E02	Network	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+E03	Network	Network	Network	Sim	runs=2467 live=257 flagged=257 crash=0 lenonly=0 A=Network B=Network | A: Network=257 | B: Network=257 
+E04	Ui	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+E05	Security	Network	Network	Sim	runs=2467 live=245 flagged=0 crash=0 lenonly=0 A=Network B=Network | A: Network=245 | B: Network=245 
+E06	Network	Network	Network	Sim	runs=2467 live=2207 flagged=2207 crash=0 lenonly=0 A=Network B=Network | A: Network=2207 | B: Security=1 Network=2207 Ui=1 
+E07	Network	Network	Network	Sim	runs=2467 live=2207 flagged=1758 crash=0 lenonly=0 A=Network B=Network | A: Network=2207 | B: Network=2207 
+E08	Sim	Sim+Ui	Sim+Ui	Security+Ai	runs=2467 live=61 flagged=0 crash=0 lenonly=0 A=Sim+Ui B=Sim+Ui | A: Sim=61 Ui=61 | B: Sim=61 Ui=61 
+E09	Sim	Sim	Sim	Ai	runs=2467 live=2207 flagged=0 crash=0 lenonly=0 A=Sim B=Sim | A: Sim=2207 | B: Sim=2207 
+E10	Sim	Sim	Sim	Ai	runs=2467 live=51 flagged=0 crash=0 lenonly=0 A=Sim B=Sim | A: Sim=51 | B: Sim=51 
+E11	Sim	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+E12	Ai	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+E13	Security	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+E14	Security	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+E15	Ai	Ai	Ai	Persistence	runs=2467 live=1538 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Network=1 Ai=1538 | B: Network=1 Ai=1538 
+E16	Ai	Ai	Ai	Persistence	runs=2467 live=64 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=64 | B: Ai=64 
+E17	Ai	Ai	Ai	Persistence	runs=2467 live=46 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=46 | B: Ai=46 
+E18	Ai	Ai	Ai	Persistence	runs=2467 live=64 flagged=0 crash=0 lenonly=0 A=Ai B=Ai | A: Ai=64 | B: Ai=64 
+E19	Persistence	Persistence	none	none	runs=2467 live=975 flagged=975 crash=0 lenonly=834 A=Persistence B=none | A: Persistence=975 | B: 
+E20	Ai	none	none	none	runs=2467 live=0 flagged=0 crash=0 lenonly=0 A=none B=none | A: | B: 
+scored=28 A=24 (sole 23) B=22 (sole 20) B-rotated=1 constant=8 (Ai)
+A by label: Persistence 3/3  Ui 2/4  Security 2/3  Network 5/5  Sim 4/5  Ai 8/8  
+not live: D09 D11 D14 D15 D18 E02 E04 E11 E12 E13 E14 E20
+unscored:

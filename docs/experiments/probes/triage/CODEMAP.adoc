@@ -1,0 +1,26 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= The code map: how it was made
+
+`CODEMAP.tsv` was returned by a separate cloud session whose checkout
+held only `crates/idaptik-core/src` and the root files, at IDApTIK
+`ecd17c1`. Committed before the fifth fault set was asked for.
+
+Checked here: 553 ranges over 18 files, no gap and no overlap, each file
+covered from line 1 to the line before its test module.
+
+Against the fourth set's reader labels it agrees on 18 of 20. It differs
+on E04 (map Ui, reader Network) and E05 (map Security, reader Network),
+two of the three the readers themselves called closest.
+
+Conventions the mapper reported choosing: run statistics and throttled
+denials are Ui; `restore` is all Persistence; `new`, `reset`, constants
+and tuning are split by field. It was least sure of the trace that ends
+a run, supervision, the catch and rescue code, the console, wading and
+camera blindness. It reported that its context held the account owner's
+general preferences, IDApTIK's `CLAUDE.md` and tool lists, and nothing
+about an existing map or expected answers. It opened part of
+`AGENTS.md`.
+
+Not mapped, because the brief did not list them: `scenario/infra.rs`,
+`actor/`, `infrastructure/` and the other subdirectories. A fault there
+is unscored.

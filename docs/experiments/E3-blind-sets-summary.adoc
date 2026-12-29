@@ -57,8 +57,10 @@ An owner can be named without a rule.:: Given an unchanged build to
 
 * Whether any of this holds on a second system. E1 is still the only
   other one touched.
-* Whether the triage result survives a second set, labels from a person
-  or another model family, or an owner map written by someone else.
+* Whether the triage result survives an owner map written by someone
+  else, or labels from a person or another model family. (It survived a
+  second set with labels taken from the code, 18 of 23:
+  link:E3-triage.adoc[twelfth run].)
 * Whether rules derived some other way (from a specification, from
   properties stated before the code, from a proof obligation) carry
   over where rules read off the code did not. Nothing here tests that.
