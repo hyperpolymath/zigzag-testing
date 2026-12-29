@@ -1,11 +1,16 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 = Fifth blind set: what was received, before any fault was run
 
-`patches/` holds thirty deliberate faults for IDApTIK at `ecd17c1`,
-exactly as their author made them. They are data for an experiment. *Do
-not apply one to a branch that ships.* The text they quote is IDApTIK's
-and is under that project's licence (AGPL-3.0-or-later). `LABELS.tsv` is
-read off the code map by a script.
+Thirty deliberate faults for IDApTIK at `ecd17c1`. The patches quote
+IDApTIK's source, so they are kept there, under its licence:
+`docs/verification/zigzag-blind-faults/set-5/` (IDApTIK PR 431). They were
+in this directory when the runs were made and were moved afterwards.
+
+Here are the author's list, the checksums and `LABELS.tsv`, which a
+script read off the code map. `SHA256SUMS` is of the files as received.
+The copies in IDApTIK each begin with a three-line header, so check one
+with `tail -n +4 F01.patch | sha256sum`. `label.sh` and `patch` both
+ignore the header.
 
 Departures from the pre-registration, known at this point:
 
