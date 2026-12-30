@@ -6,6 +6,13 @@ Committed before any fault of this set was run.
 `FAULTS.tsv` is the author's own list. `SHA256SUMS` covers the twenty
 patches and that list. `LABELS.tsv` is the labeller's answer.
 
+The patches quote IDApTIK's source, so they are kept there, under its
+licence: `docs/verification/zigzag-blind-faults/set-4/` (IDApTIK PR 432).
+They were added there after the runs. The copies each begin with a
+three-line header, so check one with `tail -n +4 E01.patch | sha256sum`.
+The copy of `FAULTS.tsv` has two added lines: use `tail -n +3`.
+(This paragraph was added after the runs.)
+
 Three departures from the pre-registration, known at this point:
 
 * *The patches were rebuilt.* The author's message reached this session
