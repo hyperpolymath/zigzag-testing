@@ -161,7 +161,8 @@ File rule:: A rival that uses no owner map: name the aspect holding most
 As on IDApTIK, nobody labels a fault. A separate session, told nothing of
 faults or of the owner map, gives every line in scope one of the seven
 aspects, using the *Meaning* column above and the same rules for deciding
-a line. The label is read off the changed line by script.
+a line. The label is read off the changed line by script. The map and its brief:
+link:probes/burble/CODEMAP.adoc[how it was made].
 
 Another separate session then writes thirty faults, `H01` to `H30`. It is
 given the files in scope and not this repository, the harness, the owner
