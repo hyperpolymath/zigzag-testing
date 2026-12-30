@@ -1,10 +1,18 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 = E3 on a second system: naming an owner in Burble
 
-Status of this file: a pre-registration. The pilot below has been run.
-The code map, the fault set and the experiment have *not* been made or
-run. The criteria and predictions are fixed here first. Results are
-added underneath in a later commit.
+Status of this file: a pre-registration, changed once. The pilots below
+have been run. The code map, the fault set and the experiment have *not*
+been made or run. The criteria and predictions are fixed here first.
+Results are added underneath in a later commit.
+
+.What changed on 2026-12-30, before any code map or fault existed
+* Burble moves from `334d933` to `e7c7613`. Three pull requests there
+  (#354, #355, #356) made moderation change room and media state.
+* Moderation comes into scope: two files and a seventh aspect.
+* The harness drives moderation, and the pilot was repeated.
+* The criteria are unchanged. Two predictions are lower, because of what
+  the second pilot showed.
 
 == Why
 
@@ -13,11 +21,13 @@ build pointed at the changed code for 18 of 23 unseen faults
 (link:E3-triage.adoc[twelfth run]). That is one system. The owner chose
 Burble as the second on 2026-12-30: Elixir, many processes, real timers.
 Burble is `metadatastician/burble` at
-`334d93383b83cf8cc3f4e74e2d031f6a07c260b4`, licence MPL-2.0.
+`e7c7613485451204d673a1402742ac7639675cc4`, licence MPL-2.0.
 
 == The pilot: can Burble repeat itself?
 
 The method needs an unchanged build whose runs repeat exactly.
+The first pilot was at `334d933`, without moderation; its script is in this
+repository's history at `656ed85`.
 `probes/burble/pilot.exs` drives one room with three users through the
 real room channel. It takes one action, waits for every process involved
 to empty its mailbox, then records all their state. Process ids, random
@@ -39,11 +49,40 @@ The two faults were run side by side, before the last two repairs to the
 harness, so the thirteenth of the second may be noise. Three faults in the
 harness itself were found and repaired on the way: a subscription kept
 between runs, a fixed 60 ms wait for replies, and a registry that still
-listed a dead room. The script saved here is the repaired one, and the
-first row was repeated with it: 0 of 150.
+listed a dead room. The first row was repeated with the repaired script:
+0 of 150.
 
-What the pilot does not show: that Burble is deterministic. It shows that
-a serialised drive of one room is. Races between simultaneous users are
+=== The second pilot, with moderation
+
+At `e7c7613`, with the script saved here. It adds eight actions: kick, ban,
+unban, mute, timeout, move to a second room, an unmute falling due, and
+either the timed bans running out or the ban list being read back from
+store. The person acting holds the permissions of an admin, a moderator or
+a member. 150 sequences of forty actions.
+
+[cols="5,3",options="header"]
+|===
+| Comparison | Sequences that differ
+| Three separate launches, quiet machine | 0 of 150, twice
+| Control: the waiting removed | 3 of 30, in events only
+| Against a launch with every core kept busy | 2 of 150, in events only
+| Deliberate fault: a server mute sets the flag to unmuted | 20 of 150, first in the media engine every time
+| Deliberate fault: a kick no longer closes the channels | 100 of 150, first in key state in 70, in events alone in 30
+| Deliberate fault: a room checks the ban list under the wrong name | 36 of 150, the room among the first every time
+|===
+
+The first attempt failed: 13 of 150 differed between quiet launches. The
+harness set a run-out ban to a fixed date, while times are recorded from
+the start of each sequence. It was repaired and all rows are from after.
+
+*What the three faults say about the method.* By the rule fixed below, the
+third is named correctly (Membership). The first two are in moderation code
+and are not: the answers are Media and Keys. Moderation mostly acts on
+state that other aspects own, so its mistakes show up there. The owner map
+was not changed to repair this.
+
+What the pilots do not show: that Burble is deterministic. They show
+that a serialised drive is. Races between simultaneous users are
 outside this experiment.
 
 == What is in scope
@@ -53,32 +92,39 @@ Under `server/lib/`: `burble_web/channels/room_channel.ex`, and under
 `rooms/room_manager.ex`, `rooms/instant_connect.ex`, `media/engine.ex`,
 `media/e2ee.ex`, `media/channel_routing.ex`, `media/screen_share.ex`,
 `security/key_rotation.ex`, `chat/message_store.ex`,
-`permissions/permissions.ex`. About 4,500 lines with comments.
+`permissions/permissions.ex`, `moderation/moderation.ex`,
+`moderation/bans.ex`. About 5,200 lines with comments.
 
-Left out: `moderation/moderation.ex`. At this revision its room actions do
-not change room or media state, so no fault in them could be seen. The
-detail has gone to the owner. Also out: peers and audio processing (real
-network and random keys), the store (its database is not running), and
-everything in the browser.
+Left out: peers and audio processing (real network and random keys), the
+store (its database is not running; the harness gives the ban list a
+stand-in that keeps bans in memory), the web routes and stored roles that
+decide who may moderate, the call-setup channel, and everything in the
+browser.
 
-`channel_routing.ex`, `screen_share.ex` and `instant_connect.ex` are not
-started by the application at this revision. The harness starts them.
+`channel_routing.ex` and `screen_share.ex` are not started by the
+application at this revision. The harness starts them.
 
-== Six aspects and the owner map
+== Seven aspects and the owner map
 
 [cols="1,4,5",options="header"]
 |===
 | Aspect | Meaning | State it owns
-| Membership | Who is in a room; its identity, size, idle time; permissions. | Room: everything but the voice fields. Participant: `user_id`, `display_name`, `joined_at`.
+| Membership | Who is in a room; its identity, size, idle time; permissions. | Both rooms: everything but the voice fields. Participant: `user_id`, `display_name`, `joined_at`.
 | Media | Voice state, media sessions and peers, audio settings, screen sharing. | Participant: `voice_state`, `is_speaking`, `volume`. Engine: everything not under Keys. ScreenShare: all.
 | Keys | End-to-end key coordination, epochs, rotation, privacy mode. | E2EE and KeyRotation: all. Engine: `privacy_mode`, `default_privacy`, `e2ee_enabled`.
 | Messages | Text sent, stored and read back. | The message store.
 | Routing | Who hears whom: modes, groups, priority. | ChannelRouting: all.
 | Invites | Connection codes: made, redeemed, confirmed, expired. | InstantConnect: all.
+| Moderation | One user acting on another: kick, ban, mute, timeout, move. | The ban list and the saved bans.
 |===
 
+A server mute is kept in the media engine, so it is Media's state. A ban
+decides who may enter, which could be read as Membership; it is Moderation
+here because only moderation writes it.
+
 Events and replies: `e2ee_*` is Keys; `text*` is Messages;
-`voice_state_changed` is Media; `participant_*` is Membership. A reply
+`voice_state_changed` is Media; `participant_*` is Membership; `kicked` and
+`moderation:*` are Moderation. A reply
 belongs to the aspect of the action that asked for it.
 
 == What is answered
@@ -103,8 +149,8 @@ score could mean only that Burble is already well divided. Two guards:
 
 Crossing fault:: The changed line is in a different file from the one
   whose process holds the state that differs first. All faults in
-  `room_channel.ex`, `room_manager.ex`, `participant.ex` and
-  `permissions.ex` that show in state are crossing, since those files hold
+  `room_channel.ex`, `room_manager.ex`, `participant.ex`, `permissions.ex`
+  and `moderation.ex` that show in state are crossing, since those files hold
   none.
 File rule:: A rival that uses no owner map: name the aspect holding most
   lines, in the code map, of the file whose process differs first.
@@ -112,14 +158,14 @@ File rule:: A rival that uses no owner map: name the aspect holding most
 == Labels and faults
 
 As on IDApTIK, nobody labels a fault. A separate session, told nothing of
-faults or of the owner map, gives every line in scope one of the six
+faults or of the owner map, gives every line in scope one of the seven
 aspects, using the *Meaning* column above and the same rules for deciding
 a line. The label is read off the changed line by script.
 
 Another separate session then writes thirty faults, `H01` to `H30`. It is
 given the files in scope and not this repository, the harness, the owner
 map or the code map. Each fault is one small plausible mistake, one to
-three lines, that compiles. At least twelve must be in the four files that
+three lines, that compiles. At least twelve must be in the five files that
 hold no state, or in a call from one module to another. Delivery is plain
 text with a sha256 for each file.
 
@@ -128,9 +174,13 @@ and triage script; the code map; the fault set; the runs.
 
 The final harness adds the actions the pilot lacks (confirm and reject an
 invite, join and leave a group, priority, requested rotation, idle check,
-expiry) and uses 300 sequences of forty actions. It must repeat the
+expiry of an invite) and uses 300 sequences of forty actions. It must repeat the
 pilot's quiet result, and must report how many steps move each column. A
-column that never moves is reported as unreachable before faults exist.
+column that never moves is reported as unreachable before faults exist. It
+must also report how often each moderation action succeeds: in the second
+pilot a mute did so only 4 times in 6,000 steps, because the server rarely
+held a media session for that user. The final harness opens sessions more
+often.
 
 == Criteria
 
@@ -153,21 +203,26 @@ nothing; faults that differ in one launch only.
 
 == Predictions
 
-* V2 passes, and mostly for the easy reason.
-* V3 is close. The channel calls the right module even when the mistake is
-  in the channel, so the first difference should often point well.
+* V2 is close. Before moderation came in I expected a pass, mostly for the
+  easy reason.
+* V3 fails. Before, I expected it to be close, since the channel calls the
+  right module even when the mistake is in the channel. Moderation faults
+  are mostly crossing, and two of two in the pilot were named wrongly.
 * V5 is the one I expect to fail or to pass by one or two.
-* Misses: Membership faults that show first as a missing key or media
+* Misses: Moderation faults that show in the state they act on; Membership faults that show first as a missing key or media
   entry, and `privacy_mode`, which sits in the media engine.
 
 == Limits known in advance
 
-* One room, three users, one action at a time. No races.
+* One room and a second to be moved to, three users, one action at a time.
+  No races.
 * The aspects and the owner map have one author, who has read the source
-  in scope. The mapper, the fault author and I are models of one family.
+  in scope and wrote most of the moderation fixes in it. The mapper, the fault author and I are models of one family.
 * Times are compared to the nearest half minute, so a small error in a
   duration is invisible.
-* Three modules run only because the harness starts them.
+* The real store is never used, so a fault in saving a ban shows only as far
+  as the stand-in goes.
+* Two modules run only because the harness starts them.
 
 == Open before the fault set exists
 
