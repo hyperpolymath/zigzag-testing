@@ -1,0 +1,176 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 on a second system: naming an owner in Burble
+
+Status of this file: a pre-registration. The pilot below has been run.
+The code map, the fault set and the experiment have *not* been made or
+run. The criteria and predictions are fixed here first. Results are
+added underneath in a later commit.
+
+== Why
+
+On IDApTIK, naming the owner of whatever first differs from the unchanged
+build pointed at the changed code for 18 of 23 unseen faults
+(link:E3-triage.adoc[twelfth run]). That is one system. The owner chose
+Burble as the second on 2026-12-30: Elixir, many processes, real timers.
+Burble is `metadatastician/burble` at
+`334d93383b83cf8cc3f4e74e2d031f6a07c260b4`, licence MPL-2.0.
+
+== The pilot: can Burble repeat itself?
+
+The method needs an unchanged build whose runs repeat exactly.
+`probes/burble/pilot.exs` drives one room with three users through the
+real room channel. It takes one action, waits for every process involved
+to empty its mailbox, then records all their state. Process ids, random
+ids and times are replaced by stable names. Forty actions a sequence,
+Elixir 1.20.5 on OTP 27.
+
+[cols="5,3",options="header"]
+|===
+| Comparison | Sequences that differ
+| Two separate launches, quiet machine | 0 of 150
+| Same launch, twice each | 0 of 60
+| Control: the same with the waiting removed | 5 of 30
+| Against launches with every core kept busy | 1 of 120, in events only
+| Deliberate fault: leaving a room skips the key teardown | 45 of 60, first in key state every time
+| Deliberate fault: an audio change is ignored | 13 of 60, first in the media engine in 12
+|===
+
+The two faults were run side by side, before the last two repairs to the
+harness, so the thirteenth of the second may be noise. Three faults in the
+harness itself were found and repaired on the way: a subscription kept
+between runs, a fixed 60 ms wait for replies, and a registry that still
+listed a dead room. The script saved here is the repaired one, and the
+first row was repeated with it: 0 of 150.
+
+What the pilot does not show: that Burble is deterministic. It shows that
+a serialised drive of one room is. Races between simultaneous users are
+outside this experiment.
+
+== What is in scope
+
+Under `server/lib/`: `burble_web/channels/room_channel.ex`, and under
+`burble/`: `rooms/room.ex`, `rooms/participant.ex`,
+`rooms/room_manager.ex`, `rooms/instant_connect.ex`, `media/engine.ex`,
+`media/e2ee.ex`, `media/channel_routing.ex`, `media/screen_share.ex`,
+`security/key_rotation.ex`, `chat/message_store.ex`,
+`permissions/permissions.ex`. About 4,500 lines with comments.
+
+Left out: `moderation/moderation.ex`. At this revision its room actions do
+not change room or media state, so no fault in them could be seen. The
+detail has gone to the owner. Also out: peers and audio processing (real
+network and random keys), the store (its database is not running), and
+everything in the browser.
+
+`channel_routing.ex`, `screen_share.ex` and `instant_connect.ex` are not
+started by the application at this revision. The harness starts them.
+
+== Six aspects and the owner map
+
+[cols="1,4,5",options="header"]
+|===
+| Aspect | Meaning | State it owns
+| Membership | Who is in a room; its identity, size, idle time; permissions. | Room: everything but the voice fields. Participant: `user_id`, `display_name`, `joined_at`.
+| Media | Voice state, media sessions and peers, audio settings, screen sharing. | Participant: `voice_state`, `is_speaking`, `volume`. Engine: everything not under Keys. ScreenShare: all.
+| Keys | End-to-end key coordination, epochs, rotation, privacy mode. | E2EE and KeyRotation: all. Engine: `privacy_mode`, `default_privacy`, `e2ee_enabled`.
+| Messages | Text sent, stored and read back. | The message store.
+| Routing | Who hears whom: modes, groups, priority. | ChannelRouting: all.
+| Invites | Connection codes: made, redeemed, confirmed, expired. | InstantConnect: all.
+|===
+
+Events and replies: `e2ee_*` is Keys; `text*` is Messages;
+`voice_state_changed` is Media; `participant_*` is Membership. A reply
+belongs to the aspect of the action that asked for it.
+
+== What is answered
+
+At the first step where a sequence differs, name the owners of the state
+fields that differ. If none does, the owners of the events that differ.
+If none does, the owner of the action whose reply differs. The fault's
+answer is the aspect named by the most sequences. A tie of two names
+both; a wider tie is no answer.
+
+A sequence *differs* only if a second launch shows the same first
+difference. All launches run alone on the machine.
+
+There is no owned invariant in Burble, so this is the columns-only answer
+(B on IDApTIK, 17 of 23), not the primary one there.
+
+== The danger: this could be trivially easy
+
+IDApTIK keeps one large state. Burble keeps one process for each concern,
+so a fault in the key module mostly shows first in the key process. A high
+score could mean only that Burble is already well divided. Two guards:
+
+Crossing fault:: The changed line is in a different file from the one
+  whose process holds the state that differs first. All faults in
+  `room_channel.ex`, `room_manager.ex`, `participant.ex` and
+  `permissions.ex` that show in state are crossing, since those files hold
+  none.
+File rule:: A rival that uses no owner map: name the aspect holding most
+  lines, in the code map, of the file whose process differs first.
+
+== Labels and faults
+
+As on IDApTIK, nobody labels a fault. A separate session, told nothing of
+faults or of the owner map, gives every line in scope one of the six
+aspects, using the *Meaning* column above and the same rules for deciding
+a line. The label is read off the changed line by script.
+
+Another separate session then writes thirty faults, `H01` to `H30`. It is
+given the files in scope and not this repository, the harness, the owner
+map or the code map. Each fault is one small plausible mistake, one to
+three lines, that compiles. At least twelve must be in the four files that
+hold no state, or in a call from one module to another. Delivery is plain
+text with a sha256 for each file.
+
+Order, each committed before the next begins: this file; the final harness
+and triage script; the code map; the fault set; the runs.
+
+The final harness adds the actions the pilot lacks (confirm and reject an
+invite, join and leave a group, priority, requested rotation, idle check,
+expiry) and uses 300 sequences of forty actions. It must repeat the
+pilot's quiet result, and must report how many steps move each column. A
+column that never moves is reported as unreachable before faults exist.
+
+== Criteria
+
+V1, evaluable:: At least 12 faults are scored and at least 6 of them are
+  crossing. *Scored:* some sequence differs, the build compiles and the
+  server starts, and the changed line has one label.
+V2, the triage (primary):: The answer includes the label for at least two
+  in three of the scored faults.
+V3, where it is hard:: The same for at least half of the crossing faults.
+V4, better than not looking:: More hits than always answering the
+  commonest label, and more than the owner map rotated one place.
+V5, the map earns its keep:: More hits than the file rule. If V2 passes and
+  this fails, the finding is that Burble's own division into processes did
+  the work and the owner map added nothing.
+V6, no false alarm:: Three further launches of the unchanged build: no
+  sequence differs under the two-launch rule.
+
+Reported and not criteria: sole hits; hits by label; faults that change
+nothing; faults that differ in one launch only.
+
+== Predictions
+
+* V2 passes, and mostly for the easy reason.
+* V3 is close. The channel calls the right module even when the mistake is
+  in the channel, so the first difference should often point well.
+* V5 is the one I expect to fail or to pass by one or two.
+* Misses: Membership faults that show first as a missing key or media
+  entry, and `privacy_mode`, which sits in the media engine.
+
+== Limits known in advance
+
+* One room, three users, one action at a time. No races.
+* The aspects and the owner map have one author, who has read the source
+  in scope. The mapper, the fault author and I are models of one family.
+* Times are compared to the nearest half minute, so a small error in a
+  duration is invisible.
+* Three modules run only because the harness starts them.
+
+== Open before the fault set exists
+
+Where the patches are kept. They quote MPL-2.0 source, so the pattern set
+with IDApTIK is to keep them in Burble and only the list, checksums and
+labels here. That is the owner's decision.
