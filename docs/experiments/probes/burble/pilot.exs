@@ -1,22 +1,36 @@
 # SPDX-License-Identifier: MPL-2.0
-# Pilot harness for Burble (metadatastician/burble at 334d933). Drives one room through its
-# real channel, one action at a time, and writes every state column after every step.
+# Pilot harness for Burble (metadatastician/burble at e7c7613). Drives one room through its
+# real channel, and moderation by direct call, one action at a time. Writes every state
+# column after every step. A second room exists only as somewhere to be moved to.
 # Run in Burble's server/ with MIX_ENV=test:  RUNS=150 STEPS=40 OUT=trace mix run pilot.exs
 ExUnit.start(autorun: false)
 # an old trace must not survive a launch that fails
 File.rm(System.fetch_env!("OUT"))
+# Stands in for the database that keeps bans, which is not running here.
+defmodule PilotBanStore do
+  def save_ban(b), do: (:ets.insert(:pilot_bans, {{b.server_id, b.user_id}, b}); :ok)
+  def delete_ban(s, u), do: (:ets.delete(:pilot_bans, {s, u}); :ok)
+  def list_bans, do: {:ok, for({_, b} <- :ets.tab2list(:pilot_bans), do: b)}
+end
 defmodule Pilot do
   import Phoenix.ChannelTest
   @endpoint BurbleWeb.Endpoint
-  alias Burble.Rooms.{Room, RoomManager, InstantConnect}
+  alias Burble.Rooms.{Room, InstantConnect}
   alias Burble.Media.{Engine, E2EE, ChannelRouting, ScreenShare}
   alias Burble.Security.KeyRotation
   alias Burble.Chat.MessageStore
+  alias Burble.{Moderation, Permissions}
+  alias Burble.Moderation.Bans
   @room "r1"
+  @room2 "r2"
+  # longer than any launch, so no real timer ever fires
+  @hour 3600
   @users ~w(u1 u2 u3)
-  @single [Engine, E2EE, KeyRotation, ChannelRouting, ScreenShare, InstantConnect]
+  @single [Bans, Engine, E2EE, KeyRotation, ChannelRouting, ScreenShare, InstantConnect]
 
   def boot do
+    :ets.new(:pilot_bans, [:named_table, :public])
+    Application.put_env(:burble, Bans, store: PilotBanStore)
     for m <- [ChannelRouting, ScreenShare, InstantConnect], do: (case m.start_link([]) do {:ok, _} -> :ok; {:error, {:already_started, _}} -> :ok end)
     :persistent_term.put(:pristine, Map.new(@single, &{&1, :sys.get_state(&1)}))
   end
@@ -27,6 +41,7 @@ defmodule Pilot do
     drained(2000)
     BurbleWeb.Endpoint.unsubscribe("room:" <> @room)
     MessageStore.clear_room(@room)
+    :ets.delete_all_objects(Bans); :ets.delete_all_objects(:pilot_bans)
     for {m, s} <- :persistent_term.get(:pristine), do: :sys.replace_state(m, fn _ -> s end)
     flush([])
   end
@@ -48,10 +63,17 @@ defmodule Pilot do
   # one mailbox turn through every process, twice over, so messages it caused have landed
   def settle(chans) do
     for _ <- 1..String.to_integer(System.get_env("SETTLE", "3"))//1 do
-      for {_, c} <- Enum.sort_by(chans, &elem(&1, 0)), do: :sys.get_state(c.channel_pid)
+      for {_, c} <- Enum.sort_by(chans, &elem(&1, 0)), do: alive?(c)
       for {_, p, _, _} <- DynamicSupervisor.which_children(Burble.RoomSupervisor), is_pid(p), do: :sys.get_state(p)
       for m <- @single, do: :sys.get_state(m)
     end
+  end
+
+  # a kick or a ban closes the channel; this returns once it has closed
+  def alive?(c) do
+    :sys.get_state(c.channel_pid); true
+  catch
+    :exit, _ -> false
   end
 
   def norm(%DateTime{} = d), do: {:t, round(DateTime.diff(d, :persistent_term.get(:t0), :millisecond) / 30_000) * 30}
@@ -74,9 +96,10 @@ defmodule Pilot do
   end
   def norm(x), do: x
 
+  def room(id), do: (case Room.get_state(id) do {:ok, _} -> [{p, _}] = Registry.lookup(Burble.RoomRegistry, id); :sys.get_state(p); e -> e end)
+
   def columns do
-    room = case Room.get_state(@room) do {:ok, _} -> [{p, _}] = Registry.lookup(Burble.RoomRegistry, @room); :sys.get_state(p); e -> e end
-    [room: room] ++ Enum.map(@single, &{&1 |> Module.split() |> List.last() |> String.to_atom(), :sys.get_state(&1)}) ++ [chat: MessageStore.get_messages(@room, 100)]
+    [room: room(@room), room2: room(@room2), bans: Enum.sort(:ets.tab2list(Bans)), saved_bans: Enum.sort(:ets.tab2list(:pilot_bans))] ++ Enum.map(@single, &{&1 |> Module.split() |> List.last() |> String.to_atom(), :sys.get_state(&1)}) ++ [chat: MessageStore.get_messages(@room, 100)]
     |> Enum.map(fn {k, v} -> {k, norm(v)} end)
   end
 
@@ -86,7 +109,8 @@ defmodule Pilot do
   def act(st) do
     u = pick(@users); v = pick(@users); c = st.chans[u]
     ask = fn ev, p -> if c do ref = push(c, ev, p); :sys.get_state(c.channel_pid); receive do %Phoenix.Socket.Reply{ref: ^ref, status: s, payload: pl} -> {s, pl} after 0 -> :noreply end else :absent end end
-    k = rnd(20)
+    perms = Permissions.role_template(pick([:admin, :admin, :moderator, :member]))
+    k = rnd(28)
     case k do
       x when x in 0..3 ->
         if c, do: {:already, st}, else: (
@@ -113,18 +137,35 @@ defmodule Pilot do
       18 -> {InstantConnect.create_token(u, room_id: @room, requires_confirmation: rnd(2) == 0) , st}
       19 -> code = :sys.get_state(InstantConnect).tokens |> Map.values() |> Enum.sort_by(& &1.created_at, DateTime) |> List.first()
             {if(code, do: InstantConnect.redeem(code.code, v, v), else: :none), st}
+      20 -> {Moderation.kick(u, v, @room, "why", perms), st}
+      21 -> {Moderation.ban(u, v, "default", "why", pick([nil, @hour]), perms), st}
+      22 -> {Moderation.unban(u, v, "default", perms), st}
+      23 -> {Moderation.mute(u, v, @room, pick([nil, @hour, 0]), perms), st}
+      24 -> {Moderation.timeout(u, v, @room, @hour, perms), st}
+      25 -> {Moderation.move(u, v, @room, @room2, perms), st}
+      26 -> send(Engine, {:auto_unmute, v, @room}); {:unmute_due, st}
+      27 -> # either the timed bans have run out, or the list restarts and is read back
+            if rnd(2) == 0 do
+              for {k, %{} = b} <- :ets.tab2list(Bans), b.expires_at, do: :ets.insert(Bans, {k, %{b | expires_at: DateTime.add(DateTime.utc_now(), -@hour)}})
+              {:bans_run_out, st}
+            else
+              :ets.delete_all_objects(Bans); send(Bans, :load); {:bans_reloaded, st}
+            end
     end
   end
 
   def keep?(%Phoenix.Socket.Message{event: e}), do: e not in ["sdp_offer", "ice_candidate", "presence_state", "presence_diff"]
   def keep?(%Phoenix.Socket.Broadcast{event: e}), do: e not in ["presence_diff"]
+  def keep?({:moderation, _, _}), do: true
   def keep?(_), do: false
+  def ev({:moderation, type, meta}), do: {"moderation:#{type}", norm(meta)}
   def ev(%{event: e, payload: p}), do: {e, norm(p)}
 
   def run(seed, n) do
     :rand.seed(:exsss, {seed, 1, 1}); Process.put(:names, %{}); :persistent_term.put(:t0, DateTime.utc_now())
     {tr, st} = Enum.map_reduce(1..n, %{chans: %{}}, fn _, st ->
       {r, st} = act(st); settle(st.chans)
+      st = %{st | chans: Map.filter(st.chans, fn {_, c} -> alive?(c) end)}
       evs = flush([]) |> Enum.filter(&keep?/1) |> Enum.map(&ev/1) |> Enum.sort()
       {[reply: norm(r), events: evs] ++ columns(), st} end)
     reset(st.chans); tr
