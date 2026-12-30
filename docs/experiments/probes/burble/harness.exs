@@ -290,7 +290,8 @@ defmodule HarnessTest do
     Logger.configure(level: :none); Process.flag(:trap_exit, true)
     {runs, n} = {String.to_integer(System.get_env("RUNS", "300")), String.to_integer(System.get_env("STEPS", "40"))}
     Harness.boot(); {t, tr} = :timer.tc(fn -> Harness.all([0 | Enum.to_list(1..runs)], n) end)
-    File.write!(System.get_env("OUT"), :erlang.term_to_binary(%{aspects: Harness.aspects(), runs: tl(tr) |> Map.new()}))
+    # sequence 0 is the warm-up: not scored, unless the server never got past it
+    File.write!(System.get_env("OUT"), :erlang.term_to_binary(%{aspects: Harness.aspects(), warmup: tr |> hd() |> elem(1), runs: tl(tr) |> Map.new()}))
     IO.puts("dumped #{length(tr) - 1} in #{div(t, 1_000_000)} s")
   end
 end

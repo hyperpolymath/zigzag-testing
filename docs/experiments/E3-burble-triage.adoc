@@ -227,6 +227,10 @@ They test the tools and are not results.
 * A comment changes nothing and is unscored. A build that does not compile
   is unscored.
 
+Review after this was merged found two more faults in the tools, repaired
+before any experiment fault existed: a server that died in the warm-up left
+no evidence, and refused key queries were counted as accepted.
+
 === Points the design left open, settled now
 
 * Only the parts of a column that differ are named. A participant present
@@ -235,6 +239,8 @@ They test the tools and are not results.
 * If a process has crashed when it is recorded, its whole column differs:
   the engine is then Media, a room Membership. If the server itself goes
   down, the launch ends there and the owner is that of the action.
+  If it goes down in the warm-up sequence, which is otherwise not compared,
+  that sequence is compared alone.
 * A sequence whose difference has several owners counts once for each.
 * `signal` and `screen_share_*` events are Media; `whisper` is Routing.
 * The file rule needs a process that differs. Where none does it answers as
