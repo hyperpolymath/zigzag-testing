@@ -1,0 +1,106 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# Unchanged Burble at e7c7613, 300 sequences of 40 actions: triage.exs reach
+# actions that crashed: 0
+# steps that move each piece of state
+ChannelRouting.rooms.*	65
+ChannelRouting.rooms.*.groups.*	176
+ChannelRouting.rooms.*.groups.*.members	43
+ChannelRouting.rooms.*.modes.*	220
+ChannelRouting.rooms.*.priority_users	112
+ChannelRouting.rooms.*.user_groups.*	240
+E2EE.rooms.*	635
+E2EE.rooms.*.epoch	258
+E2EE.rooms.*.peers.*	251
+E2EE.rooms.*.peers.*.public_key	64
+E2EE.rooms.*.rotated_at	167
+E2EE.rooms.*.sealed.*	54
+Engine.sessions.*	249
+Engine.sessions.*.peers.*	521
+Engine.sessions.*.peers.*.muted	126
+InstantConnect.tokens.*	489
+InstantConnect.tokens.*.expires_at	30
+InstantConnect.tokens.*.pending_confirmations.*	117
+InstantConnect.tokens.*.uses	31
+KeyRotation.rooms.*	635
+KeyRotation.rooms.*.last_rotation_at	143
+KeyRotation.rooms.*.rotation_count	210
+KeyRotation.total_rotations	210
+ScreenShare.shares.*	159
+ScreenShare.shares.*.constraints.max_framerate	1
+ScreenShare.shares.*.sharer_peer_id	4
+bans.*	146
+bans.*.expires_at	11
+chat	160
+room	206
+room.idle_timer	333
+room.participants.*	927
+room.participants.*.is_speaking	74
+room.participants.*.voice_state	133
+room2	53
+room2.participants.*	5
+saved_bans.*	56
+saved_bans.*.expires_at	1
+# replies to each action: accepted, of all
+Invites	confirm	13	454
+Invites	invite	470	470
+Invites	invite_due	150	150
+Invites	invite_look	61	158
+Invites	redeem	112	487
+Invites	reject	16	287
+Keys	key	334	766
+Keys	key_look	151	151
+Keys	rotate	107	168
+Keys	seal	37	446
+Keys	tick	171	171
+Media	audio	55	309
+Media	media_look	98	143
+Media	session	154	458
+Media	session_end	99	160
+Media	share	140	147
+Media	share_gone	140	140
+Media	share_stop	23	161
+Media	signal	92	147
+Media	voice	214	326
+Membership	idle_check	129	129
+Membership	join	790	1515
+Membership	leave	188	296
+Messages	history	106	155
+Messages	text	160	315
+Messages	typing	101	162
+Moderation	ban	56	155
+Moderation	bans_due	131	131
+Moderation	bans_reload	139	139
+Moderation	kick	70	144
+Moderation	move	58	129
+Moderation	mute	72	331
+Moderation	timeout	30	141
+Moderation	unban	89	152
+Moderation	unmute_due	138	138
+Routing	group	163	301
+Routing	group_join	55	312
+Routing	group_leave	90	158
+Routing	mode	194	448
+Routing	priority	143	289
+Routing	route_left	142	142
+Routing	route_look	295	295
+Routing	route_open	153	153
+Routing	whisper	80	171
+# events
+Keys	e2ee_key_set	894
+Keys	e2ee_sealed_key	103
+Moderation	kicked	102
+Moderation	moderation:kicked	120
+Moderation	moderation:moved_in	58
+Moderation	moderation:moved_out	58
+Moderation	moderation:muted	72
+Moderation	moderation:timed_out	30
+Moderation	moderation:unmuted	48
+Membership	participant_joined	1377
+Membership	participant_left	721
+Media	screen_share_started	133
+Media	screen_share_stopped	32
+Media	signal	251
+Messages	text:new	412
+Messages	text:typing	147
+Media	voice_state_changed	769
+Routing	whisper	207

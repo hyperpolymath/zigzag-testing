@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 = E3 on a second system: naming an owner in Burble
 
-Status of this file: a pre-registration, changed once. The pilots below
+Status of this file: a pre-registration, changed once. The pilots and the
+final harness below
 have been run. The code map, the fault set and the experiment have *not*
 been made or run. The criteria and predictions are fixed here first.
 Results are added underneath in a later commit.
@@ -181,6 +182,73 @@ must also report how often each moderation action succeeds: in the second
 pilot a mute did so only 4 times in 6,000 steps, because the server rarely
 held a media session for that user. The final harness opens sessions more
 often.
+
+== The final harness and scorer
+
+Committed before the code map and the faults exist. In `probes/burble/`:
+`harness.exs`, `triage.exs`, `run-faults.sh`; labels are read by
+`probes/triage/label.sh`, unchanged from IDApTIK. 300 sequences of forty
+actions take about 25 seconds.
+
+[cols="5,3",options="header"]
+|===
+| Comparison | Sequences that differ
+| Three separate launches, quiet machine | 0 of 300, twice
+| Control: the waiting removed | 124 of 300
+|===
+
+`probes/burble/REACH.tsv` lists how often each piece of state moves, how
+often each action is accepted, and which events occur, in the unchanged
+build. All eleven columns move. Weakest: approving an invite succeeds 13
+times in 12,000 steps, rejecting one 16, stopping a screen share 23. A
+mute now succeeds 72 times.
+
+Two faults in the harness design were found by reading the source first.
+Key rotation keeps a real 20-second timer, and each rotation asked for
+starts another; it is set to an hour. The pilots asked only for routing
+modes that Burble refuses.
+
+Reading actions were added beyond the list above (key set, sealed key,
+routing and media queries, history, invite lookup), since otherwise a
+fault in an answer that changes no state could not show.
+
+=== A trial of the whole chain
+
+Nine throwaway faults, with a stand-in code map of one aspect for each file.
+They test the tools and are not results.
+
+* The second pilot's three faults come out as they did there: Media and Keys
+  for the two in moderation code, Membership for the third.
+* An audio change that is ignored is named Media.
+* Three faults that crash are named Keys, Routing and Moderation, each
+  right. This took two repairs: one crash used to end the launch, and the
+  steps before it were lost. The harness now lets Burble restart a crashed
+  process without limit, which the real server does not.
+* A comment changes nothing and is unscored. A build that does not compile
+  is unscored.
+
+=== Points the design left open, settled now
+
+* Only the parts of a column that differ are named. A participant present
+  in one build and not the other is Membership, even though the entry holds
+  voice fields.
+* If a process has crashed when it is recorded, its whole column differs:
+  the engine is then Media, a room Membership. If the server itself goes
+  down, the launch ends there and the owner is that of the action.
+* A sequence whose difference has several owners counts once for each.
+* `signal` and `screen_share_*` events are Media; `whisper` is Routing.
+* The file rule needs a process that differs. Where none does it answers as
+  the owner map would, so the two are compared only on state.
+* Crossing is decided for a fault as its answer is: by the file whose
+  process differs first in the most sequences. A fault that never shows in
+  state is not crossing.
+* A build that does not compile, or gives no trace, is unscored.
+
+=== Not reached
+
+The unread text event kept for old clients, valid proofs of key ownership,
+invites that make their own room, the full limit of fifty people, and
+anything that needs the real store.
 
 == Criteria
 
