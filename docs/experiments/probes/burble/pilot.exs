@@ -3,6 +3,8 @@
 # real channel, one action at a time, and writes every state column after every step.
 # Run in Burble's server/ with MIX_ENV=test:  RUNS=150 STEPS=40 OUT=trace mix run pilot.exs
 ExUnit.start(autorun: false)
+# an old trace must not survive a launch that fails
+File.rm(System.fetch_env!("OUT"))
 defmodule Pilot do
   import Phoenix.ChannelTest
   @endpoint BurbleWeb.Endpoint
@@ -139,4 +141,5 @@ tr = for s <- 1..runs, do: {s, Pilot.run(s, n)}
 File.write!(System.get_env("OUT"), :erlang.term_to_binary(tr)); IO.puts("dumped #{runs}")
 end
 end
-ExUnit.run()
+%{failures: f} = ExUnit.run()
+if f > 0, do: System.halt(1)
