@@ -1,0 +1,282 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= E3 (tenth run): rules for the guard, the player and a frozen clock
+
+Status of this file: the design, the rules, the third blind set's brief,
+the criteria and the predictions below were written and committed
+*before* the rules were implemented, the third set was written, or
+anything was run. Results are added underneath in a later commit.
+
+The eighth and ninth runs are in zigzag-testing PRs 18 and 19, not
+merged when this was written.
+
+== Why, and the trap
+
+Two blind fault sets found that owned invariants flag about a quarter of
+live faults (4 of 16, 4 of 17), and that no fault was flagged through a
+row of the inventory marked `range` (0 of 12). Eight of the second set's
+thirteen misses disturb the guard, the player or the support value.
+
+The trap is the one the eighth run showed: rules written against the
+faults in hand score well on those faults and not on new ones. So:
+
+* the rules below are stated from what the simulation's code does to a
+  body on one tick, and each is a general law of that code, not a check
+  for a particular fault;
+* I have nonetheless seen both blind sets, and several of these rules
+  would catch faults in them. *Their score on the first two sets is
+  reported as a fit and is not evidence.*
+* the evidence is a third blind set, written after these rules are
+  frozen, by an author who has seen neither the rules nor any result.
+
+== The rules
+
+Each compares the state before and after one tick.
+
+Frozen frame:: If the clock did not move, nothing in the state changed.
+  Owner: Ui when the run is paused, Persistence at a
+  snapshot-and-restore step. This covers every field at once, on the
+  ticks where it applies.
+A paused run stays still (Ui):: If the run was paused before the tick,
+  is paused after it, and no resume was issued, the clock did not move.
+  Already checked on the four-action sequences; now on every tick of
+  every run.
+Ground (Sim):: With the player on the floor before and after: the feet
+  are never below the floor line; and if the player is grounded, the
+  feet are on the floor line and the vertical speed is zero.
+Closed doors (Sim for the player, Ai for the guard):: A door that is
+  closed before and after the tick is not crossed: the body's centre
+  stays on the same side of it. Not applied to a body that is in a lift
+  or on the rope, that the tick reports as crossing or badging a door,
+  or, for the guard, on the tick crisis begins (he is placed at his
+  entry point).
+Guard mode (Ai):: The guard's state-change events in a tick form a chain
+  from his mode before to his mode after, and no link goes from a mode
+  to itself.
+Guard heading (Ai):: If the guard's speed grew in the tick, he is moving
+  the way he faces. Not applied in a lift.
+
+Comparisons allow 10^-9^. Stated in Idris 2 beside the other rules, with
+fixtures, and mirrored in the Rust harness. The inventory rows for
+`player`, `billy`, `doors` and the guard's state-change event are
+updated to match, in the same change.
+
+What these do not cover, known now: the guard's decisions (which mode
+follows which, what he sees, where he walks), the support value,
+horizontal speed, and every timer but the cooldowns.
+
+== Reach, measured on unchanged code before any fault is read
+
+The routes, the sequences and the long run of earlier runs, and one new
+long run that moves: a pivot, then right held, with a jump every 40
+ticks and an interact every 55, until the run ends or 6000 ticks pass.
+
+Counted: frozen ticks; ticks with the player off the ground; ticks where
+the guard's speed grew; ticks where a body's centre is within 12 pixels
+of a closed door; guard mode links.
+
+== The third blind set
+
+A separate agent with a fresh context, given the same stripped copy of
+IDApTIK as before (no harness, no Idris model, no docs, no inventory).
+Its brief is the ninth run's brief, verbatim, with `USED.tsv` now
+listing all forty earlier faults.
+
+One thing is different, and deliberate: the agent is started in an empty
+directory outside this repository, so that this repository's `CLAUDE.md`
+is not supplied to its context. If its final message says it had any
+file from this repository in context, that is reported.
+
+== Criteria
+
+J1, no false alarm:: On unchanged code no new rule fails on the 64
+  routes, the 2401 sequences, or either long run. *Fail:* any failure,
+  reported with its count before any rule is changed; a change is
+  labelled as made after seeing results.
+J2, the blind test:: Of the third set's live, non-crashing faults, at
+  least two in five are flagged by an owned invariant. *Fail:* fewer.
+  The earlier blind sets gave about one in four.
+J3, evaluable:: At least 8 of the third set are live. Otherwise J2 is
+  not evaluable.
+J4, the fit (not evidence):: The first two sets are rerun and the newly
+  flagged faults listed.
+J5, the mirror:: Idris 2 builds with `--total`; fixtures hold by `Refl`;
+  the Rust mirror agrees; a wrong fixture is rejected by both.
+
+Flags are attributed by the first rule that fires. A fault counts as
+newly flagged only by an invariant failure, not by a crash.
+
+== Predictions
+
+* J1: I expect at least one of these rules to fail on unchanged code.
+  The closed-door rule is the likeliest: I have not traced every way a
+  body passes a door. The frozen-frame rule may fail if a paused tick
+  records anything in the state.
+* J2: uncertain. My guess is between a quarter and two in five, so a
+  fail is more likely than a pass. The rules cover what a body may do in
+  one tick; the earlier misses were as often in what the guard decides.
+* J4: on the first two sets I expect B14, B15, B16, B17, C13 and the
+  route runs of C01 to become flagged, and C02, C07, C08, C19 to stay
+  missed.
+
+== Limits known in advance
+
+* The third author is a model of the same family and is told forty
+  sites to avoid, which steers it.
+* One system. Three sets of twenty.
+* Blindness is instructed, not enforced, though this time the agent is
+  started outside the repository.
+* Rules that restate one tick of the implementation catch departures
+  from it and nothing else.
+
+== Results
+
+Added after the runs. Nothing above this heading was changed.
+
+*J2 fails.* Of the third set's 14 live faults, 3 are flagged by an owned
+invariant; the criterion needed 6. None of the 3 is flagged by a rule
+added in this run. All statements here are checked by the runs named,
+not proved.
+
+=== Two departures from the design above, stated first
+
+* *The third author was not started outside the repository.* The design
+  said it would be. I could not start an agent anywhere else, so it ran
+  from this repository's directory as before, and this repository's
+  `CLAUDE.md` was in its context. That file names the method, the proof
+  modules and the rule that failing experiments are reported. It does
+  not name the rules under test. The agent's context also held the
+  chapter titles of the session that started it, which include "Guard
+  and player rules", "Clamped-meter invariants", "Cooldown invariants"
+  and "Command rules". So the author could know *that* rules about the
+  guard and the player were being written, though not what they say.
+* *The brief was not verbatim.* It was the ninth run's brief with one
+  sentence added, asking the agent to say in its final message which
+  files it had in context.
+
+Both weaken blindness. Both would be expected to help the rules, if
+anything, by steering the author toward the guard and the player; the
+result fails anyway.
+
+=== What was run
+
+IDApTIK harness at `2a45dde` (rules), probe in
+`probes/idaptik_e3_body_probe.rs`. 2467 runs per build: 2401 sequences,
+64 routes, the long run and the new long walk. A fault is *live* if any
+run's final digest differs from the unchanged build's. No build crashed
+in any of the three sets, so "non-crashing" removes nothing.
+
+=== J1, no false alarm: passes
+
+On unchanged code, 0 of 2467 runs fail any rule; a second run gave the
+same 2467 lines. My prediction that a rule would fail was wrong.
+
+Reach on unchanged code, counted before any fault was read:
+
+[cols="2,1,1,1,1"]
+|===
+| Ticks | Sequences | Routes | Long run | Long walk
+
+| frozen | 3712 | 619 | 0 | 0
+| player off the ground | 0 | 9625 | 0 | 1104
+| guard speed grew | 2030 | 1107 | 8 | 21
+| a body within 12 px of a closed door | 0 | 14313 | 0 | 1840
+| guard mode links | 911 | 216 | 1 | 4
+|===
+
+The sequences never lift the player or bring a body to a door; only the
+routes and the walk exercise the ground and door rules.
+
+=== J3, evaluable: passes
+
+14 of 20 are live (criterion: 8). Not live on any run: D06, D09, D11,
+D14, D15, D18.
+
+=== J2, the blind test: fails
+
+3 of 14 flagged; two in five of 14 is 5.6, so 6 were needed.
+
+[cols="1,4,1,2"]
+|===
+| Fault | What it changes | Runs differing | Flagged by
+
+| D01 | pause notice sent for the wrong commands | 1166 | none
+| D02 | timer crisis reported as the USB cause | 2 | none
+| D03 | crisis can begin twice | 249 | Ai, phase chain (seventh run)
+| D04 | cooldown denial reports the wrong reason | 79 | none
+| D05 | an uplink lowers alert instead of raising it | 177 | none
+| D07 | pivot reports the wrong hop count | 973 | none
+| D08 | the two bandwidth regeneration rates swapped | 198 | none
+| D10 | player drive and brake rates swapped | 944 | none
+| D12 | snapshot records the tick one too high | 2467 | Persistence, round trip (earlier)
+| D13 | guard's shock lasts the call's duration | 39 | none
+| D16 | objectives event repeated every tick | 975 | none
+| D17 | run-start event reports an exterior wrongly | 2467 | none
+| D19 | lights-out window shortened | 2 | none
+| D20 | restore re-seeds the random stream | 2106 | Persistence, round trip (earlier)
+|===
+
+The six rules of this run flag *0 of 14*. Every flag comes from a rule
+that existed before.
+
+The three blind sets together: 4 of 16, 4 of 17, 3 of 14, which is 11 of
+47. The rate has not moved.
+
+=== J4, the fit (not evidence)
+
+On the first two sets the new rules newly flag six faults: B14, B15
+(Sim, ground or door), B16, B17 (Ai, guard mode), C13 (Sim), and the
+route runs of C01 (Ui, frozen frame; 61 routes, where the ninth run had
+0 of 61). C02, C07, C08 and C19 stay missed. That is the prediction
+exactly.
+
+Flagged under this probe: first set 8 of 17 live, second set 5 of 15
+live. The live counts differ from the eighth and ninth runs (16 and 17).
+Those runs used other probes and another definition of "differs"; I have
+not traced the difference fault by fault.
+
+So the fit is six new flags on faults I had seen, and the test is none
+on faults I had not. That is the trap named at the top, measured.
+
+=== J5, the mirror: passes
+
+Idris 2 builds with `--total`; the 17 fixtures hold by `Refl`; the Rust
+mirror agrees on them; a wrong fixture is rejected by the Idris build
+and by the Rust test. 26 harness tests pass.
+
+=== Reading the misses (after the fact)
+
+This grouping was made after seeing the results and is a reading, not a
+test.
+
+* Six are wrong *events* with the state right or nearly so: which
+  notice is sent, with what reason or payload, how often (D01, D02,
+  D04, D07, D16, D17). The inventory has 56 of 69 events with no rule.
+* Three are a *duration or rate* with a wrong value inside its allowed
+  range (D08, D13, D19).
+* One is a meter moving the wrong way inside its range (D05).
+* One is horizontal speed (D10), listed above as not covered.
+
+The design said these rules would not cover the guard's decisions, the
+support value, horizontal speed or timers. The third author wrote
+mostly there and in event reporting. Rules about what a body may do in
+one tick were the wrong place to look for this author's faults.
+
+=== What this does and does not show
+
+* It shows, on one system and three sets of twenty from one model
+  family, that adding general one-tick laws for bodies did not raise the
+  share of unseen faults flagged by an owned invariant.
+* It shows the same rules do flag six seen faults. Scores on seen faults
+  overstate.
+* It does not show the rules are useless: they hold on 2467 unchanged
+  runs and reject six real departures.
+* It does not show what would raise the rate. The reading above points
+  at event rules (what each command or state change must emit) and at
+  exact rules for timers. That is a conjecture until a fourth blind set
+  tests it.
+* Twin divergence finds all 14 live faults. The owned invariants name an
+  owner for 3. The gap between "differs" and "flagged" is the standing
+  result of the eighth, ninth and tenth runs.
+
+Fault list and patch checksums: `probes/blind-faults-3/`. The patches
+themselves are not in this repository.

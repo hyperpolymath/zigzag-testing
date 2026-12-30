@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# The labeller's aspect for each fault of the fourth set, as returned, before any fault was run.
+E01	Ui
+E02	Network
+E03	Network
+E04	Network
+E05	Network
+E06	Network
+E07	Network
+E08	Sim
+E09	Sim
+E10	Sim
+E11	Sim
+E12	Ai
+E13	Security
+E14	Security
+E15	Ai
+E16	Ai
+E17	Ai
+E18	Ai
+E19	Persistence
+E20	Ai
