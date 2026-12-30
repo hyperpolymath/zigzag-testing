@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= The Burble code map: how it was made
+
+`CODEMAP.tsv` was returned on 2026-12-30 by a separate cloud session whose
+checkout held only the seven source directories in scope and the root
+files, at Burble `e7c7613`. It is committed as returned, before any fault
+was asked for.
+
+Checked here by script: 180 ranges over 14 files, 5,224 lines, no gap and
+no overlap, every file covered from its first line to its last.
+
+[cols="2,1",options="header"]
+|===
+| Aspect | Lines
+| Keys | 1,557
+| Media | 1,056
+| Membership | 755
+| Moderation | 753
+| Routing | 511
+| Invites | 345
+| Messages | 247
+|===
+
+== What it already shows, before any fault
+
+* The check that keeps a banned user out of a room (`room.ex` 173 to 176) is
+  mapped to Moderation. The design's second pilot counted a fault there as
+  Membership and as named correctly. Under this map it would be a miss, so
+  all three of that pilot's faults would be. The map stands.
+* The file rule and the owner map now give the same answer for every piece
+  of state except two: the voice fields of a participant, and the privacy
+  fields of the media engine. V5 asks for more hits than the file rule, so it
+  can pass only on faults that show first in one of those. The prediction
+  that V5 fails is close to certain.
+
+== What the mapper said
+
+Least sure of: permission checks, all given to Membership whatever they
+guard; the leave, join and remove calls inside a kick and a move, given to
+Membership and Media; privacy mode in the engine, given to Keys; the
+forwarding of audio, split between Routing, Moderation and Media; room modes,
+given to Membership; the ban check above; moderator takeover of a screen
+share, given to Media; and the old signal relay, unknown events and audit
+lines in the channel.
+
+In its context and not opened by it: Burble's `CLAUDE.md`, the account
+owner's general preferences, environment instructions and tool lists. It
+reported nothing about an earlier map or expected answers. It also opened the
+first 75 lines of `topology.ex` and saw single search results from three other
+files.
+
+== The brief, verbatim
+
+----
+You are helping to index the source of an Elixir voice-chat server by subject. Your working directory is a checkout of the repository. Work only inside it, and do not change its sparse-checkout settings or fetch other revisions.
+
+Seven areas are defined below. Your job is a map that gives exactly one area to every line of the files listed.
+
+Membership: who is in a room; its identity, size, idle time; permissions.
+Media: voice state, media sessions and peers, audio settings, screen sharing.
+Keys: end-to-end key coordination, epochs, rotation, privacy mode.
+Messages: text sent, stored and read back.
+Routing: who hears whom: modes, groups, priority.
+Invites: connection codes: made, redeemed, confirmed, expired.
+Moderation: one user acting on another: kick, ban, mute, timeout, move.
+
+The files, all under server/lib/:
+burble_web/channels/room_channel.ex, burble/rooms/room.ex, burble/rooms/participant.ex, burble/rooms/room_manager.ex, burble/rooms/instant_connect.ex, burble/media/engine.ex, burble/media/e2ee.ex, burble/media/channel_routing.ex, burble/media/screen_share.ex, burble/security/key_rotation.ex, burble/chat/message_store.ex, burble/permissions/permissions.ex, burble/moderation/moderation.ex, burble/moderation/bans.ex.
+
+How to decide a line: ask which area's behaviour would be wrong if that line were wrong. Read the statement the line belongs to, not only the function or the file it sits in. A function that serves several areas must be split: a join handler that checks a permission, then adds a media peer, then registers a key room is three ranges, not one. Where a line serves two areas, choose the one whose value it sets. Glue with no area of its own (imports, comments, blank lines, signatures, `end`) takes the area of the code around it.
+
+Deliver, as text in one message to the session that created you (the send_message tool with session_id "@parent"), one line per range:
+file<TAB>first line<TAB>last line<TAB>area
+with the path relative to the repository root (so starting server/lib/) and 1-based inclusive line numbers. Ranges in a file must not overlap and must cover every line from 1 to the last line of the file. Check that with a script before you send. Do not commit, push or open a pull request, and do not change any file in the checkout.
+
+At the end, after a line `=== NOTES ===`, say which files or ranges you were least sure of, and what was in your context when you started that you did not open yourself.
+----
