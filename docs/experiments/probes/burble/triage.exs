@@ -68,6 +68,13 @@ defmodule Triage do
     end)
   end
 
+  # neither launch got past the warm-up: that is then all there is to compare
+  def differing(base, %{runs: a, warmup: wa}, %{runs: b, warmup: wb}) when a == %{} and b == %{} do
+    case first(base.warmup, wa) do
+      nil -> %{}
+      d -> %{0 => if(d == first(base.warmup, wb), do: d, else: :unrepeated)}
+    end
+  end
   def differing(base, a, b) do
     for {s, x} <- base.runs, y = a.runs[s], z = b.runs[s], d = first(x, y), into: %{} do
       {s, if(d == first(x, z), do: d, else: :unrepeated)}
@@ -148,6 +155,7 @@ defmodule Triage do
   def ok?(:none), do: false
   def ok?(:crashed), do: false
   def ok?({:error, _}), do: false
+  def ok?([_ | _] = l), do: Enum.any?(l, &ok?/1)
   def ok?({a, b}), do: ok?(a) or (is_tuple(b) and ok?(b))
   def ok?(_), do: true
 end
