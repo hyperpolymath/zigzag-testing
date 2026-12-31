@@ -299,8 +299,8 @@ nothing; faults that differ in one launch only.
   as the stand-in goes.
 * Two modules run only because the harness starts them.
 
-== Open before the fault set exists
+== Where the patches are kept
 
-Where the patches are kept. They quote MPL-2.0 source, so the pattern set
-with IDApTIK is to keep them in Burble and only the list, checksums and
-labels here. That is the owner's decision.
+In Burble, by the owner's decision of 2026-12-31. They quote MPL-2.0 source.
+The list, checksums, labels and brief are here:
+link:probes/burble/faults/README.adoc[what was received].
