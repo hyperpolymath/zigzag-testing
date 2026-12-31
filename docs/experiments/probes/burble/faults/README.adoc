@@ -1,0 +1,68 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= The Burble fault set: what was received, before any fault was run
+
+Thirty deliberate faults for Burble at `e7c7613`, from a separate cloud
+session on 2026-12-31. The patches quote Burble's source, so they are kept
+there: `verification/zigzag-faults/` (Burble PR 357). The owner decided that.
+
+Here are the author's list, the checksums as received, and `LABELS.tsv`,
+which a script read off the code map. No fault has been compiled or run.
+
+[cols="2,1",options="header"]
+|===
+| Label | Faults
+| Media | 7
+| Moderation | 6
+| Membership | 5
+| Keys | 4
+| Invites | 3
+| Routing | 3
+| Messages | 2
+|===
+
+All thirty apply alone. All fourteen files are used. Thirteen faults are in
+the five files that hold no state.
+
+== Departures and cautions, known at this point
+
+* *Delivery.* The design says plain text. The brief asked for one encoded
+  archive with a checksum, because plain text was altered in transport on
+  IDApTIK. The copy in the author's message was itself damaged and failed its
+  checksum. The set here was taken from that session's own command output,
+  which matches the checksum the author gave.
+* *Two faults repeat ones used to try out the tools.* H06 (ban looked up under
+  the room) and H16 (audio change merged the wrong way round) make the same
+  change as two of the nine throwaway faults. The author was not told of those.
+  How the method answers them is therefore already known: H06 a miss, H16 a
+  hit. Scores will be given with and without them.
+* *No function twice* was read by the author as no clause twice: several
+  faults share `handle_call/3` in one file, for different messages.
+* The brief lists ordinary uses of the server, so that faults land in code that
+  runs. That tells the author roughly what is exercised, as IDApTIK's did.
+
+The author reported checking syntax with Elixir 1.14, reading only the fourteen
+files, and having Burble's `CLAUDE.md`, the account owner's general
+preferences, environment instructions and tool lists in its context.
+
+== The brief, verbatim
+
+----
+You are writing seeded faults for a mutation experiment on an Elixir voice-chat server. The faults are for a test bench only and will never be merged. Your working directory is a checkout of the repository. Work only inside it, and do not change its sparse-checkout settings or fetch other revisions. Do not read the web pages, issues or pull requests of this or any other repository.
+
+Write thirty faults, H01 to H30, in these fourteen files, all under server/lib/:
+burble_web/channels/room_channel.ex, burble/rooms/room.ex, burble/rooms/participant.ex, burble/rooms/room_manager.ex, burble/rooms/instant_connect.ex, burble/media/engine.ex, burble/media/e2ee.ex, burble/media/channel_routing.ex, burble/media/screen_share.ex, burble/security/key_rotation.ex, burble/chat/message_store.ex, burble/permissions/permissions.ex, burble/moderation/moderation.ex, burble/moderation/bans.ex.
+
+Rules:
+1. Each fault is one small, plausible programming mistake: one to three changed lines in one file, the kind a tired developer makes and a reviewer could miss. Examples of kinds: a wrong comparison, two values swapped, a step left out, the wrong variable, the wrong key, a condition inverted, an update not stored.
+2. Each must compile. The whole server is not in your checkout, so check each file's syntax with `Code.string_to_quoted!` if Elixir is available or can be installed, and otherwise by careful reading. Do not leave an undefined variable or function, and do not call a function with an arity it does not have.
+3. Spread them. Use at least ten of the fourteen files, and no function twice.
+4. At least twelve must be either in room_channel.ex, room_manager.ex, participant.ex, permissions.ex or moderation.ex, or in a call from one module to another in any file.
+5. Prefer faults that would change behaviour in ordinary use: people joining and leaving a room, changing voice state, sending and reading text, whispering, registering and sealing keys, keys rotating, media sessions starting and ending, sharing a screen, setting who hears whom, groups and priority, making and using invites, invites expiring, and moderators kicking, banning, unbanning, muting, timing out and moving people. A fault in code that such use never reaches is of no use. Three things do not occur: real audio or call-setup traffic, more than three people, and the real database.
+6. No fault that is certain to crash or hang at once. Wrong behaviour, not a crash.
+7. Changing only a log line, a comment, documentation or a type is not a fault.
+8. Do not look for, or think about, how the faults might be detected. Write them as mistakes, not as challenges for any particular test.
+
+Deliver by the send_message tool of the claude-code-remote server with session_id "@parent". Characters such as angle brackets are altered in transport, so send the files encoded: put H01.patch ... H30.patch (each a unified diff as `git diff` prints it relative to the repository root, against the unmodified checkout, so that `git apply` accepts it) and FAULTS.tsv (one line per fault: id, file, function, and a one-line plain description of what the change does wrong, separated by tabs) in one directory; check that each patch applies alone to the clean checkout; run `sha256sum *.patch FAULTS.tsv > SHA256SUMS` there; run `tar -cz -C <that directory> . | base64 -w 0`; and send the output as one line that begins `TARGZ:` with nothing else on it. Give the sha256 of the decoded .tar.gz on the next line. Send the message in parts, numbered, if it is over the size limit. Leave the tree unmodified when you finish. Do not commit, push or open a pull request.
+
+After the encoded line, list every file you read, say plainly whether you read anything outside the fourteen files, say whether you could check syntax with Elixir, and say what instructions or documents were in your context when you started that you did not open yourself. Do not describe the faults outside FAULTS.tsv.
+----
