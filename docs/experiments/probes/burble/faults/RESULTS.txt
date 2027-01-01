@@ -1,0 +1,58 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0
+# triage.exs score, all thirty faults, 2026-12-31. Fault, line, label, sequences that differ in both launches alike, in one only,
+# kind of first difference, crossing or not, the answer, the file rule, outcome.
+H01	server/lib/burble_web/channels/room_channel.ex:93	Media	live=220	once=0	%{state: 220}	crossing	answer=Media	file=Media	HIT
+H02	server/lib/burble_web/channels/room_channel.ex:176	Moderation	live=87	once=0	%{reply: 1, state: 86}	crossing	answer=Keys	file=Keys	miss
+H03	server/lib/burble_web/channels/room_channel.ex:323	Messages	live=124	once=0	%{events: 124}	-	answer=Messages	file=Messages	HIT
+H04	server/lib/burble_web/channels/room_channel.ex:393	Routing	live=45	once=0	%{events: 45}	-	answer=Routing	file=Routing	HIT
+H05	server/lib/burble_web/channels/room_channel.ex:541	Membership	live=134	once=0	%{state: 134}	crossing	answer=Membership	file=Membership	HIT
+H06	rooms/room.ex:174	Moderation	live=32	once=0	%{reply: 2, state: 30}	-	answer=Membership	file=Membership	miss
+H07	rooms/room.ex:239	Media	live=147	once=0	%{state: 147}	-	answer=Media	file=Membership	HIT
+H08	rooms/participant.ex:55	Media	live=56	once=0	%{state: 56}	crossing	answer=Media	file=Membership	HIT
+H09	rooms/room_manager.ex:70	Membership	live=0	once=0	%{}	-	answer=	file=	unscored
+H10	rooms/room_manager.ex:85	Membership	live=30	once=0	%{state: 30}	crossing	answer=Membership	file=Membership	HIT
+H11	rooms/instant_connect.ex:220	Invites	live=7	once=0	%{reply: 3, state: 4}	-	answer=Invites	file=Invites	HIT
+H12	rooms/instant_connect.ex:339	Invites	live=0	once=0	%{}	-	answer=	file=	unscored
+H13	rooms/instant_connect.ex:302	Invites	live=32	once=0	%{state: 32}	-	answer=Invites	file=Invites	HIT
+H14	media/engine.ex:156	Keys	live=82	once=0	%{state: 82}	-	answer=Keys	file=Media	HIT
+H15	media/engine.ex:350	Media	live=66	once=0	%{state: 66}	-	answer=Media	file=Media	HIT
+H16	media/engine.ex:395	Media	live=90	once=0	%{state: 90}	-	answer=Media	file=Media	HIT
+H17	media/e2ee.ex:581	Keys	live=38	once=0	%{state: 38}	-	answer=Keys	file=Keys	HIT
+H18	media/e2ee.ex:718	Keys	live=42	once=0	%{state: 42}	-	answer=Keys	file=Keys	HIT
+H19	media/channel_routing.ex:426	Routing	live=4	once=0	%{reply: 4}	-	answer=Routing	file=Routing	HIT
+H20	media/channel_routing.ex:374	Routing	live=40	once=0	%{state: 40}	-	answer=Routing	file=Routing	HIT
+H21	media/screen_share.ex:245	Media	live=19	once=0	%{state: 19}	-	answer=Media	file=Media	HIT
+H22	media/screen_share.ex:296	Media	live=5	once=0	%{state: 5}	-	answer=Media	file=Media	HIT
+H23	security/key_rotation.ex:362	Keys	live=85	once=1	%{state: 85}	-	answer=Keys	file=Keys	HIT
+H24	chat/message_store.ex:104	Messages	live=30	once=0	%{state: 30}	-	answer=Messages	file=Messages	HIT
+H25	permissions/permissions.ex:110	Membership	live=34	once=0	%{state: 34}	crossing	answer=Messages	file=Messages	miss
+H26	moderation/moderation.ex:240	Moderation	live=75	once=0	%{state: 75}	crossing	answer=Moderation	file=Moderation	HIT
+H27	moderation/moderation.ex:352	Membership	live=53	once=0	%{state: 53}	crossing	answer=Membership	file=Membership	HIT
+H28	moderation/moderation.ex:294	Moderation	live=0	once=1	%{}	-	answer=	file=	unscored
+H29	moderation/moderation.ex:178	Moderation	live=45	once=0	%{state: 35, events: 10}	crossing	answer=Membership	file=Membership	miss
+H30	moderation/bans.ex:156	Moderation	live=30	once=0	%{reply: 2, state: 28}	crossing	answer=Membership	file=Membership	miss
+V1 PASS: 27 scored, 10 crossing
+V2 PASS: 22 of 27, 22 of them sole
+V3 PASS: 6 of 10 crossing
+V4 PASS: commonest label 7, rotated map 0
+V5 PASS: file rule 19
+  Membership: 3 of 4
+  Media: 7 of 7
+  Keys: 4 of 4
+  Messages: 2 of 2
+  Routing: 3 of 3
+  Invites: 2 of 2
+  Moderation: 1 of 5
+# The same without H06 and H16, whose answers were known beforehand
+# V1 PASS: 25 scored, 10 crossing
+# V2 PASS: 21 of 25, 21 of them sole
+# V3 PASS: 6 of 10 crossing
+# V4 PASS: commonest label 6, rotated map 0
+# V5 PASS: file rule 18
+#   Membership: 3 of 4
+#   Media: 6 of 6
+#   Keys: 4 of 4
+#   Messages: 2 of 2
+#   Routing: 3 of 3
+#   Invites: 2 of 2
+#   Moderation: 1 of 4

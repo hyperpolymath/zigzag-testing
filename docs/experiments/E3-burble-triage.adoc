@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 = E3 on a second system: naming an owner in Burble
 
-Status of this file: a pre-registration, changed once. The pilots and the
-final harness below
-have been run. The code map, the fault set and the experiment have *not*
-been made or run. The criteria and predictions are fixed here first.
-Results are added underneath in a later commit.
+Status of this file: a pre-registration, changed once, and its results. The
+design, harness, code map and fault set were committed in that order, and all
+before any fault was run. Two repairs to the harness came after the code map and
+before the faults. All six criteria passed; see
+the last section for what that does and does not show.
 
 .What changed on 2026-12-30, before any code map or fault existed
 * Burble moves from `334d933` to `e7c7613`. Three pull requests there
@@ -304,3 +304,97 @@ nothing; faults that differ in one launch only.
 In Burble, by the owner's decision of 2026-12-31. They quote MPL-2.0 source.
 The list, checksums, labels and brief are here:
 link:probes/burble/faults/README.adoc[what was received].
+
+== Results, 2026-12-31
+
+All thirty compiled and ran, and none took the server down. Every row is in
+link:probes/burble/faults/RESULTS.txt[RESULTS.txt].
+
+[cols="1,3,3,1",options="header"]
+|===
+| | Needed | Got | 
+| V1 evaluable | 12 scored, 6 crossing | 27 scored, 10 crossing | pass
+| V2 the triage | two in three | 22 of 27, each with a single aspect named | pass
+| V3 crossing faults | half | 6 of 10 | pass
+| V4 better than not looking | more than 7 and more than 0 | 22 | pass
+| V5 better than the file rule | more than 19 | 22 | pass
+| V6 no false alarm | none | 0 of 300 in each of three launches | pass
+|===
+
+Without H06 and H16, whose answers were known beforehand: 21 of 25, 6 of 10
+crossing, file rule 18. The same criteria pass.
+
+By label: Media 7 of 7, Keys 4 of 4, Routing 3 of 3, Messages 2 of 2, Invites
+2 of 2, Membership 3 of 4, *Moderation 1 of 5*.
+
+=== What went against the predictions
+
+* V3 was predicted to fail and passed by one. Faults in the channel and the
+  room manager were named well.
+* V5 was predicted to fail, and called close to certain once the code map was
+  in. It passed on three faults: H07 and H08 (a participant's voice fields,
+  kept by the room) and H14 (the privacy mode, kept by the media engine). Those
+  are the only two places where the map and the file rule can disagree. There
+  was no fault the file rule got and the map missed.
+* V2 was predicted to be close and passed with four to spare.
+
+=== The five misses are one kind
+
+[cols="1,4,2,2",options="header"]
+|===
+| Fault | What it does | Code | Named
+| H02 | A kicked user's channel stays open | Moderation | Keys
+| H06 | A room looks the ban up under the wrong name | Moderation | Membership
+| H25 | Guests lose the permission to send text | Membership | Messages
+| H29 | A ban empties the wrong server's rooms | Moderation | Membership
+| H30 | A timed ban holds only after it has run out | Moderation | Membership
+|===
+
+In each, the changed line decides what may happen to something another aspect
+owns, and the first difference is in that other thing. The method names what
+went wrong and not who decided it. The one Moderation hit, H26, is the one
+whose mistake shows in the ban list itself. Outside Moderation the score is 21
+of 22.
+
+=== Not scored
+
+H09 and H12 concern invites that make their own room, listed above as not
+reached. H28 swaps the arguments of the unmute timer, and the harness never
+lets a real timer fire. These are gaps in the harness, not faults that do
+nothing.
+
+Two single launches, of H23 and H28, each held one sequence that differed in
+events and did not repeat. The two-launch rule removed them.
+
+=== What this does and does not show
+
+* With the columns-only answer, the method named the right part for 17 of 23
+  faults on IDApTIK and 22 of 27 here. A second system, in another language
+  and with its state divided differently, did not break it.
+* *Most of the work is done by Burble's own division into processes.* The file
+  rule, which uses no owner map, gets 19 of 27. The map's gain is three faults,
+  with none lost. That is too few to be sure of (one-sided sign test, 1 in 8).
+* The numbers are small. 22 of 27 is 81%, with a 95% interval from 63% to 92%,
+  which reaches below two in three. 6 of 10 says little by itself.
+* It is weak where one part of a system rules on another. Of the
+  six scored faults labelled Moderation or in the permission list, five were
+  named wrongly.
+* The mapper, the fault author and I are models of one family, and every fault
+  is a single small mistake.
+
+This is an experiment's result, not a proof. No grade is claimed.
+
+=== What it suggests next
+
+One idea is to name two things: the owner of what changed, and the owner of the
+action during which it changed. Tried afterwards on this same set, it catches two
+of the five misses (H02 and H29) and leaves three, 24 of 27 in all. The action
+alone gets 16. Naming two aspects is also an easier test to pass. So it is a
+partial answer at best, was thought of after seeing the faults, and would need a
+new set to test it.
+
+What is left (H06, H25, H30) is a rule that gives the wrong verdict, seen only
+when somebody it should have stopped gets through, or the reverse. Comparing
+state does not say which rule was asked. Checking the rules themselves might: an
+owned invariant such as "nobody in a room is banned from its server", stated by
+Moderation. That is what IDApTIK's harness has and Burble does not. Conjecture.
